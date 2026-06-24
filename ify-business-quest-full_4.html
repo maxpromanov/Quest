@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IFY Business Quest</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --surface2: #F0EFE9;
+  --ink: #1A1A18;
+  --ink2: #4A4A44;
+  --ink3: #8A8A80;
+  --accent: #2D6A4F;
+  --accent-light: #E8F4EE;
+  --accent2: #F4A261;
+  --accent2-light: #FEF3E8;
+  --red: #C1292E;
+  --red-light: #FBEAEA;
+  --gold: #E9C46A;
+  --border: #E2E0D8;
+  --r: 10px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Sora', sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-logo { font-size: 13px; font-weight: 700; letter-spacing: .5px; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+.topbar-mode { font-size: 11px; padding: 4px 12px; border-radius: 20px; background: var(--surface2); color: var(--ink3); font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; text-transform: uppercase; }
+.topbar-score { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+.tb-btn {
+  font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 600;
+  padding: 5px 10px; border-radius: 6px; border: 1.5px solid var(--border);
+  background: var(--surface); color: var(--ink2); cursor: pointer;
+  transition: all .15s; white-space: nowrap;
+}
+.tb-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+#landingScreen.active, #modeScreen.active, #resultScreen.active, #simEndScreen.active { display: flex; }
+
+/* ── LANDING ── */
+#landingScreen {
+  flex-direction: column; align-items: center;
+  min-height: calc(100vh - 57px);
+  padding: 48px 20px 60px;
+  text-align: center;
+}
+.land-eyebrow {
+  font-size: 11px; font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 16px;
+}
+.land-title {
+  font-size: clamp(30px, 5vw, 50px);
+  font-weight: 800; line-height: 1.1;
+  max-width: 640px;
+  margin-bottom: 14px;
+}
+.land-title em { font-style: normal; color: var(--accent); }
+.land-sub { font-size: 16px; color: var(--ink2); max-width: 480px; line-height: 1.65; margin-bottom: 36px; }
+
+.biz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px; max-width: 720px; width: 100%;
+  margin-bottom: 32px;
+}
+.biz-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .15s, box-shadow .15s;
+  position: relative;
+}
+.biz-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.biz-card.selected { border-color: var(--accent); background: var(--accent-light); }
+.biz-card.last-solo { grid-column: 1 / -1; max-width: 50%; margin: 0 auto; width: 100%; }
+.biz-emoji { font-size: 26px; margin-bottom: 8px; }
+.biz-sector { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.biz-name { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+.biz-desc { font-size: 12px; color: var(--ink2); line-height: 1.5; }
+.biz-ring {
+  position: absolute; top: 14px; right: 14px;
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--border); transition: all .15s;
+}
+.biz-card.selected .biz-ring { background: var(--accent); border-color: var(--accent); }
+.biz-card.selected .biz-ring::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 9px; color: #fff; font-weight: bold; }
+
+/* ── MODE SCREEN ── */
+#modeScreen {
+  flex-direction: column; align-items: center; justify-content: center;
+  min-height: calc(100vh - 57px); padding: 40px 20px; text-align: center;
+}
+.mode-biz-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 40px; padding: 8px 18px; margin-bottom: 28px;
+  font-size: 14px; font-weight: 600;
+}
+.mode-title { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
+.mode-sub { font-size: 14px; color: var(--ink2); max-width: 420px; line-height: 1.6; margin-bottom: 36px; }
+.mode-cards { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; max-width: 640px; }
+.mode-card {
+  flex: 1; min-width: 240px; max-width: 290px;
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: var(--r); padding: 24px 20px; cursor: pointer;
+  transition: all .15s; text-align: left;
+}
+.mode-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.mode-card.mode-quiz:hover { border-color: var(--accent); }
+.mode-card.mode-sim:hover { border-color: var(--accent2); }
+.mode-icon { font-size: 30px; margin-bottom: 12px; }
+.mode-label { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.mode-label-sub { font-size: 12px; color: var(--ink3); font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.mode-detail { font-size: 13px; color: var(--ink2); line-height: 1.5; }
+
+/* ── QUIZ ── */
+#quizScreen { padding: 36px 20px 80px; }
+.quiz-wrap { max-width: 680px; margin: 0 auto; }
+.ctx-bar {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 18px; margin-bottom: 28px;
+}
+.ctx-emoji { font-size: 28px; }
+.ctx-name { font-weight: 700; font-size: 15px; }
+.ctx-desc { font-size: 12px; color: var(--ink2); margin-top: 2px; }
+.q-progress { margin-bottom: 24px; }
+.q-progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.q-progress-label { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--ink3); }
+.progress-track { height: 4px; background: var(--border); border-radius: 2px; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .3s; }
+.q-lo { display: inline-block; font-size: 10px; font-family: 'JetBrains Mono', monospace; background: var(--accent-light); color: var(--accent); padding: 3px 9px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.q-text { font-size: 17px; font-weight: 600; line-height: 1.45; margin-bottom: 18px; }
+.opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.opt-btn {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 12px 14px; cursor: pointer;
+  font-family: 'Sora', sans-serif; font-size: 14px; text-align: left;
+  transition: border-color .12s, background .12s; color: var(--ink);
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-light); }
+.opt-btn:disabled { cursor: default; }
+.opt-letter { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink3); min-width: 18px; padding-top: 1px; }
+.opt-btn.opt-correct { border-color: var(--accent); background: var(--accent-light); }
+.opt-btn.opt-wrong { border-color: var(--red); background: var(--red-light); }
+.opt-btn.opt-show { border-color: var(--accent); background: var(--accent-light); }
+.feedback {
+  border-radius: 8px; padding: 14px 16px; font-size: 13px; line-height: 1.6;
+  display: none; margin-bottom: 16px;
+}
+.feedback.show { display: block; }
+.feedback.fb-correct { background: var(--accent-light); border: 1px solid rgba(45,106,79,.2); }
+.feedback.fb-wrong { background: var(--red-light); border: 1px solid rgba(193,41,46,.2); }
+.fb-head { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.fb-head.ok { color: var(--accent); }
+.fb-head.no { color: var(--red); }
+.fb-theory { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink2); }
+.fb-theory strong { color: var(--ink); }
+.action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ── SIMULATION ── */
+#simScreen { padding: 0; }
+.sim-wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; }
+
+.sim-header {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px 20px; margin-bottom: 24px;
+}
+.sim-header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.sim-biz-emoji { font-size: 30px; }
+.sim-biz-name { font-weight: 700; font-size: 17px; }
+.sim-biz-stage { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--ink3); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+.sim-stats { display: flex; gap: 20px; flex-wrap: wrap; }
+.stat { text-align: center; }
+.stat-val { font-size: 22px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+.stat-val.money { color: var(--accent); }
+.stat-val.rep { color: #7B61FF; }
+.stat-val.team { color: var(--accent2); }
+.stat-label { font-size: 10px; color: var(--ink3); text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+.stat-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 2px; transition: width .4s ease; }
+.stat-bar-fill.money { background: var(--accent); }
+.stat-bar-fill.rep { background: #7B61FF; }
+.stat-bar-fill.team { background: var(--accent2); }
+
+.timeline {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 28px; overflow-x: auto; padding: 4px 0;
+}
+.tl-step {
+  display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 60px;
+}
+.tl-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--border); background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-family: 'JetBrains Mono', monospace;
+  color: var(--ink3); font-weight: 600; position: relative; z-index: 1;
+}
+.tl-dot.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tl-dot.active { background: var(--surface); border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.tl-label { font-size: 9px; color: var(--ink3); margin-top: 5px; text-align: center; max-width: 55px; line-height: 1.3; }
+.tl-connector { flex: 1; height: 2px; background: var(--border); position: relative; top: -9px; }
+.tl-connector.done { background: var(--accent); }
+
+.sim-scene {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden; margin-bottom: 20px;
+}
+.scene-header {
+  background: var(--ink); color: #fff;
+  padding: 14px 20px; display: flex; align-items: center; gap: 12px;
+}
+.scene-step-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  background: rgba(255,255,255,.15); padding: 3px 8px; border-radius: 4px;
+  letter-spacing: 1px;
+}
+.scene-title { font-size: 16px; font-weight: 700; }
+.scene-lo-tag {
+  margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  background: var(--accent); padding: 3px 8px; border-radius: 4px;
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.scene-body { padding: 20px; }
+.scene-narrative {
+  font-size: 14px; line-height: 1.7; color: var(--ink2);
+  margin-bottom: 6px;
+}
+.scene-situation {
+  background: var(--surface2); border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0; padding: 12px 14px;
+  font-size: 13px; line-height: 1.6; margin: 14px 0 18px;
+  color: var(--ink);
+}
+.decision-label {
+  font-size: 11px; font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase; letter-spacing: 2px; color: var(--ink3);
+  margin-bottom: 12px;
+}
+.sim-opts { display: flex; flex-direction: column; gap: 8px; }
+.sim-opt {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 13px 15px; cursor: pointer;
+  font-family: 'Sora', sans-serif; font-size: 14px; text-align: left;
+  transition: all .15s; color: var(--ink);
+}
+.sim-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-light); }
+.sim-opt:disabled { cursor: default; }
+.sim-opt-letter {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--ink3); min-width: 20px; padding-top: 1px; font-weight: 600;
+}
+.sim-opt.opt-best { border-color: var(--accent); background: var(--accent-light); }
+.sim-opt.opt-ok { border-color: var(--gold); background: #FEFAED; }
+.sim-opt.opt-bad { border-color: var(--red); background: var(--red-light); }
+.sim-opt .opt-outcome-tag {
+  margin-left: auto; font-size: 10px; font-family: 'JetBrains Mono', monospace;
+  padding: 2px 7px; border-radius: 3px; white-space: nowrap;
+}
+.outcome-tag-best { background: var(--accent); color: #fff; }
+.outcome-tag-ok { background: var(--gold); color: var(--ink); }
+.outcome-tag-bad { background: var(--red); color: #fff; }
+
+.outcome-panel {
+  display: none; background: var(--surface2); border-top: 1px solid var(--border);
+  padding: 18px 20px;
+}
+.outcome-panel.show { display: block; }
+.outcome-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.outcome-icon { font-size: 20px; }
+.outcome-title { font-size: 15px; font-weight: 700; }
+.outcome-body { font-size: 13px; line-height: 1.65; color: var(--ink2); margin-bottom: 10px; }
+.outcome-theory {
+  font-size: 12px; padding: 10px 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--ink2); line-height: 1.5;
+}
+.outcome-theory strong { color: var(--ink); }
+.delta-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.delta-chip {
+  font-size: 12px; font-family: 'JetBrains Mono', monospace;
+  padding: 3px 9px; border-radius: 4px; font-weight: 600;
+}
+.delta-pos { background: var(--accent-light); color: var(--accent); }
+.delta-neg { background: var(--red-light); color: var(--red); }
+.delta-neu { background: var(--surface2); color: var(--ink3); }
+
+/* ── RESULT / SIM END ── */
+#resultScreen, #simEndScreen {
+  flex-direction: column; align-items: center; justify-content: center;
+  min-height: calc(100vh - 57px); padding: 40px 20px; text-align: center;
+}
+.result-ring {
+  width: 130px; height: 130px; border-radius: 50%;
+  border: 4px solid var(--accent); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; margin: 0 auto 20px;
+  box-shadow: 0 0 0 8px var(--accent-light);
+}
+.result-big { font-size: 38px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+.result-of { font-size: 12px; color: var(--ink3); font-family: 'JetBrains Mono', monospace; }
+.result-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.result-sub { font-size: 14px; color: var(--ink2); max-width: 400px; line-height: 1.6; margin-bottom: 24px; }
+.lo-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 560px; margin-bottom: 24px; }
+.lo-chip { font-size: 12px; padding: 5px 12px; border-radius: 5px; font-family: 'JetBrains Mono', monospace; }
+.lo-good { background: var(--accent-light); color: var(--accent); }
+.lo-bad { background: var(--red-light); color: var(--red); }
+
+.sim-end-emoji { font-size: 64px; margin-bottom: 16px; }
+.sim-end-verdict {
+  font-size: 13px; font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--ink3);
+  margin-bottom: 8px;
+}
+.sim-score-bar { width: 240px; height: 12px; background: var(--border); border-radius: 6px; overflow: hidden; margin: 10px auto 20px; }
+.sim-score-fill { height: 100%; border-radius: 6px; transition: width .8s ease; background: var(--accent); }
+.sim-stats-final { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+.sim-stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 18px; min-width: 100px; text-align: center;
+}
+.sim-stat-card .stat-val { font-size: 20px; }
+.choices-log { max-width: 540px; width: 100%; text-align: left; margin-bottom: 24px; }
+.choices-log h3 { font-size: 13px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 1px; color: var(--ink3); margin-bottom: 12px; }
+.choice-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.choice-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.choice-dot.best { background: var(--accent); }
+.choice-dot.ok { background: var(--gold); }
+.choice-dot.bad { background: var(--red); }
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600;
+  padding: 11px 22px; border-radius: 8px; border: none; cursor: pointer;
+  transition: opacity .15s;
+}
+.btn:hover { opacity: .85; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-green { background: var(--accent); color: #fff; }
+.btn-orange { background: var(--accent2); color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--border); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+
+/* ── HIDDEN ── */
+.hidden { display: none !important; }
+
+@media (max-width: 580px) {
+  .biz-grid { grid-template-columns: 1fr; }
+  .biz-card.last-solo { max-width: 100%; }
+  .mode-cards { flex-direction: column; align-items: center; }
+  .sim-stats { gap: 12px; }
+  .topbar { padding: 12px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo" onclick="goHome()" style="cursor:pointer" title="Go to home">IFY // QUEST</div>
+  <div class="topbar-mode" id="topMode">Choose a business</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+    <button class="tb-btn" onclick="showLeaderboard('theory')">📊 Theory</button>
+    <button class="tb-btn" onclick="showLeaderboard('sim')">🏆 Sim</button>
+    <div class="topbar-score" id="topScore"></div>
+  </div>
+</div>
+
+<!-- LANDING -->
+<section id="landingScreen" class="screen active">
+  <div class="land-eyebrow">IFY Business Studies</div>
+  <h1 class="land-title">Run a <em>real startup</em>.<br>Master the theory.</h1>
+  <p class="land-sub">Pick one of your classmates' businesses. Test your theory knowledge — then step into the founder's seat and make every key decision from launch to growth.</p>
+  <div class="biz-grid" id="bizGrid"></div>
+  <button class="btn btn-green" id="landBtn" onclick="goToMode()" disabled>Select a business →</button>
+</section>
+
+<!-- MODE SELECT -->
+<section id="modeScreen" class="screen">
+  <div class="mode-biz-badge">
+    <span id="modeBizEmoji"></span>
+    <span id="modeBizName" style="font-weight:700"></span>
+  </div>
+  <h2 class="mode-title">How do you want to learn?</h2>
+  <p class="mode-sub">Both paths cover the same exam theories — pick what fits your mood right now.</p>
+  <div class="mode-cards">
+    <div class="mode-card mode-quiz" onclick="startQuiz()">
+      <div class="mode-icon">🧠</div>
+      <div class="mode-label">Theory Test</div>
+      <div class="mode-label-sub">~15 min · 7 questions</div>
+      <p class="mode-detail">Answer MCQ questions as a business advisor. Each question tests one exam LO with instant feedback and model answers.</p>
+    </div>
+    <div class="mode-card mode-sim" onclick="startSim()">
+      <div class="mode-icon">🚀</div>
+      <div class="mode-label">Business Simulation</div>
+      <div class="mode-label-sub">~20 min · 6 decisions</div>
+      <p class="mode-detail">Take the founder's seat. Navigate 6 real decisions from launch to first growth milestone. Every choice has consequences — and a theory lesson.</p>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <button class="btn btn-ghost" onclick="showScreen('landingScreen')">← Back</button>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quizScreen" class="screen">
+  <div class="quiz-wrap">
+    <div class="ctx-bar">
+      <div class="ctx-emoji" id="qCtxEmoji"></div>
+      <div>
+        <div class="ctx-name" id="qCtxName"></div>
+        <div class="ctx-desc" id="qCtxDesc"></div>
+      </div>
+    </div>
+    <div class="q-progress">
+      <div class="q-progress-top">
+        <span class="q-progress-label" id="qProgressLabel">Q1 of 7</span>
+        <span class="q-progress-label" id="qScoreLabel">Score: 0</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="qProgressFill" style="width:0%"></div></div>
+    </div>
+    <div id="qBlock"></div>
+    <div class="action-row hidden" id="qNav">
+      <button class="btn btn-ghost" onclick="goHome()" style="padding:10px 16px;font-size:13px">🏠 Home</button>
+      <button class="btn btn-green" id="qNextBtn" onclick="nextQuizQ()">Next →</button>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULATION -->
+<section id="simScreen" class="screen">
+  <div class="sim-wrap">
+    <div class="sim-header">
+      <div class="sim-header-top">
+        <div class="sim-biz-emoji" id="simEmoji"></div>
+        <div>
+          <div class="sim-biz-name" id="simName"></div>
+          <div class="sim-biz-stage" id="simStage"></div>
+        </div>
+      </div>
+      <div class="sim-stats">
+        <div class="stat">
+          <div class="stat-val money" id="statCash">$0</div>
+          <div class="stat-label">Cash</div>
+          <div class="stat-bar"><div class="stat-bar-fill money" id="statCashBar" style="width:40%"></div></div>
+        </div>
+        <div class="stat">
+          <div class="stat-val rep" id="statRep">50</div>
+          <div class="stat-label">Reputation</div>
+          <div class="stat-bar"><div class="stat-bar-fill rep" id="statRepBar" style="width:50%"></div></div>
+        </div>
+        <div class="stat">
+          <div class="stat-val team" id="statTeam">1</div>
+          <div class="stat-label">Team</div>
+          <div class="stat-bar"><div class="stat-bar-fill team" id="statTeamBar" style="width:10%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="timeline" id="simTimeline"></div>
+    <div class="sim-scene" id="simScene"></div>
+    <div class="action-row hidden" id="simNav">
+      <button class="btn btn-orange" id="simNextBtn" onclick="nextSimStep()">Next chapter →</button>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ RESULT -->
+<section id="resultScreen" class="screen">
+  <div class="result-ring">
+    <div class="result-big" id="rScore">0</div>
+    <div class="result-of">/ <span id="rTotal">7</span></div>
+  </div>
+  <h2 class="result-title" id="rTitle"></h2>
+  <p class="result-sub" id="rSub"></p>
+  <div class="lo-grid" id="rLOGrid"></div>
+  <div class="action-row" style="justify-content:center; gap:10px; flex-wrap:wrap;">
+    <button class="btn btn-orange" onclick="startSimFromResult()">Now try the Simulation →</button>
+    <button class="btn btn-ghost" onclick="showScreen('landingScreen')">Choose another business</button>
+  </div>
+</section>
+
+<!-- SIM END -->
+<section id="simEndScreen" class="screen">
+  <div class="sim-end-emoji" id="endEmoji">🎉</div>
+  <div class="sim-end-verdict" id="endVerdict"></div>
+  <h2 class="result-title" id="endTitle"></h2>
+  <p class="result-sub" id="endSub"></p>
+  <div class="sim-score-bar"><div class="sim-score-fill" id="endScoreBar" style="width:0%"></div></div>
+  <div class="sim-stats-final" id="endStats"></div>
+  <div class="choices-log" id="endLog"></div>
+  <div class="action-row" style="justify-content:center; gap:10px; flex-wrap:wrap;">
+    <button class="btn btn-green" onclick="startQuizFromSim()">Test your theory knowledge →</button>
+    <button class="btn btn-ghost" onclick="showScreen('landingScreen')">Try another business</button>
+  </div>
+</section>
+
+<!-- NAME MODAL -->
+<div id="nameModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border-radius:14px;padding:32px 28px;max-width:380px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)">
+    <div style="font-size:28px;margin-bottom:12px">👋</div>
+    <h2 style="font-size:20px;font-weight:800;margin-bottom:8px">What's your name?</h2>
+    <p style="font-size:13px;color:var(--ink2);margin-bottom:20px;line-height:1.5">Your results will be saved to the class leaderboard so your teacher and classmates can see your progress.</p>
+    <input type="text" id="nameInput" placeholder="e.g. Aigerim N." maxlength="30"
+      style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:14px;margin-bottom:16px;outline:none"
+      onkeydown="if(event.key==='Enter')confirmName()"
+    />
+    <button class="btn btn-green" style="width:100%" onclick="confirmName()">Start →</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD SCREEN -->
+<section id="lbScreen" class="screen" style="padding:32px 20px 60px">
+  <div style="max-width:800px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+      <button class="btn btn-ghost" style="padding:8px 14px;font-size:13px" onclick="showScreen(lbReturn||'landingScreen')">← Back</button>
+      <h2 style="font-size:22px;font-weight:800;flex:1" id="lbTitle">Results</h2>
+      <div style="display:flex;gap:6px">
+        <button class="tb-btn" id="lbTabTheory" onclick="renderLB('theory')">📊 Theory</button>
+        <button class="tb-btn" id="lbTabSim" onclick="renderLB('sim')">🏆 Simulation</button>
+      </div>
+    </div>
+    <div id="lbContent"></div>
+  </div>
+</section>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   STORAGE KEYS
+═══════════════════════════════════════════════════════════════════ */
+const BIZ_NAMES = ['ClarityLayer','DASTAR','Wheels Escape','Safe Cafe','SolarPark'];
+
+// ── Replace this URL after deploying Apps Script ──────────────
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyXOY1gJsQX5cAG9z9dUOifiBza-68NNqlWkY-u5EVzewSge7ZrA_5acJmuEz994Bzi/exec";
+// ─────────────────────────────────────────────────────────────
+
+async function apiPost(data) {
+  try {
+    const r = await fetch(SCRIPT_URL, { method:"POST", body: JSON.stringify(data) });
+    return await r.json();
+  } catch(e) { console.warn("API post failed:", e); return { ok: false }; }
+}
+
+async function apiGet(params) {
+  try {
+    const qs = new URLSearchParams(params).toString();
+    const r = await fetch(SCRIPT_URL + "?" + qs);
+    return await r.json();
+  } catch(e) { console.warn("API get failed:", e); return { ok: false }; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   STUDENT NAME
+═══════════════════════════════════════════════════════════════════ */
+let studentName = '';
+let lbReturn = 'landingScreen';
+let pendingAction = null;
+
+function requireName(fn) {
+  if (studentName) { fn(); return; }
+  pendingAction = fn;
+  const modal = document.getElementById('nameModal');
+  modal.style.display = 'flex';
+  setTimeout(() => document.getElementById('nameInput').focus(), 50);
+}
+
+function confirmName() {
+  const v = document.getElementById('nameInput').value.trim();
+  if (!v) { document.getElementById('nameInput').style.borderColor='var(--red)'; return; }
+  studentName = v;
+  document.getElementById('nameModal').style.display = 'none';
+  document.getElementById('topScore').textContent = studentName;
+  if (pendingAction) { const fn = pendingAction; pendingAction = null; fn(); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SAVE RESULTS
+═══════════════════════════════════════════════════════════════════ */
+async function saveTheoryResult(bizId, score, total) {
+  if (!studentName) return;
+  await apiPost({
+    action: "saveTheory",
+    ts: Date.now(), name: studentName,
+    bizId, bizName: BIZ_NAMES[bizId],
+    score, total
+  });
+}
+
+async function saveSimResult(bizId, points, maxPoints, cash, rep, team, verdict) {
+  if (!studentName) return;
+  await apiPost({
+    action: "saveSim",
+    ts: Date.now(), name: studentName,
+    bizId, bizName: BIZ_NAMES[bizId],
+    points, maxPoints, cash, rep, team, verdict
+  });
+}
+
+async function saveSimStepResult(bizId, step, stepTitle, lo, choiceText, quality, deltas) {
+  if (!studentName) return;
+  await apiPost({
+    action: "saveSimStep",
+    ts: Date.now(), name: studentName,
+    bizId, bizName: BIZ_NAMES[bizId],
+    step, stepTitle, lo, choiceText, quality,
+    cashDelta: deltas.cash, repDelta: deltas.rep, teamDelta: deltas.team
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LEADERBOARD DISPLAY
+═══════════════════════════════════════════════════════════════════ */
+let currentLBType = 'theory';
+
+function showLeaderboard(type) {
+  lbReturn = document.querySelector('.screen.active')?.id || 'landingScreen';
+  currentLBType = type;
+  document.getElementById('topMode').textContent = 'Leaderboard';
+  showScreen('lbScreen');
+  renderLB(type);
+}
+
+async function renderLB(type) {
+  currentLBType = type;
+  const isTheory = type === 'theory';
+  document.getElementById('lbTitle').textContent = isTheory ? '📊 Theory Test Results' : '🏆 Simulation Results';
+  ['lbTabTheory','lbTabSim'].forEach((id,i) => {
+    const active = (i===0 && isTheory) || (i===1 && !isTheory);
+    document.getElementById(id).style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+    document.getElementById(id).style.color = active ? 'var(--accent)' : 'var(--ink2)';
+    document.getElementById(id).style.background = active ? 'var(--accent-light)' : 'var(--surface)';
+  });
+
+  const el = document.getElementById('lbContent');
+  el.innerHTML = '<p style="color:var(--ink3);font-size:13px;text-align:center;padding:24px">Loading results…</p>';
+
+  try {
+    const data = await apiGet({ action: "leaderboard" });
+    if (!data.ok) throw new Error("API error");
+
+    const isTheory = type === 'theory';
+    const allStudents = isTheory ? data.theory : data.sim;
+    const students = Object.values(allStudents || {});
+    if (!students.length) {
+      el.innerHTML = '<p style="color:var(--ink3);font-size:14px;text-align:center;padding:48px 0">No results yet — be the first to complete a round!</p>';
+      return;
+    }
+
+    students.forEach(s => {
+      s.completed = Object.keys(s.rounds).length;
+      s.totalScore = Object.values(s.rounds).reduce((a,r) => a + r[isTheory?'score':'points'], 0);
+      s.totalMax   = Object.values(s.rounds).reduce((a,r) => a + r[isTheory?'total':'maxPoints'], 0);
+      s.pct = s.totalMax ? Math.round(s.totalScore / s.totalMax * 100) : 0;
+    });
+    students.sort((a,b) => b.pct - a.pct || b.completed - a.completed);
+
+    const medal = ['🥇','🥈','🥉'];
+
+    let html = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr style="border-bottom:2px solid var(--border)">
+        <th style="padding:10px 8px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);white-space:nowrap">#</th>
+        <th style="padding:10px 8px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3)">Student</th>
+        <th style="padding:10px 8px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3)">Progress</th>
+        ${[0,1,2,3,4].map(id=>`<th style="padding:10px 4px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink3)">${['🤖','🍱','🚐','☕','☀️'][id]}</th>`).join('')}
+        <th style="padding:10px 8px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);white-space:nowrap">${isTheory?'Score':'Decisions'}</th>
+      </tr></thead><tbody>`;
+
+    students.forEach((s, i) => {
+      const isMe = s.name === studentName;
+      const rank = i < 3 ? medal[i] : (i+1);
+      const bg = isMe ? 'background:var(--accent-light)' : (i%2===0?'background:var(--bg)':'');
+
+      const bizCells = [0,1,2,3,4].map(bizId => {
+        const r = s.rounds[bizId];
+        if (!r) return `<td style="text-align:center;padding:8px 4px;color:var(--border)">·</td>`;
+        const p = isTheory ? Math.round(r.score/r.total*100) : Math.round(r.points/r.maxPoints*100);
+        const col = p>=80?'var(--accent)':p>=55?'var(--accent2)':'var(--red)';
+        const label = isTheory ? `${r.score}/${r.total}` : `${p}%`;
+        return `<td style="text-align:center;padding:8px 4px;font-weight:700;color:${col};font-family:'JetBrains Mono',monospace;font-size:12px">${label}</td>`;
+      }).join('');
+
+      const progress = [0,1,2,3,4].map(id =>
+        s.rounds[id]
+          ? `<span style="width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block;margin:0 1px"></span>`
+          : `<span style="width:9px;height:9px;border-radius:50%;background:var(--border);display:inline-block;margin:0 1px"></span>`
+      ).join('');
+
+      html += `<tr style="border-bottom:1px solid var(--border);${bg}">
+        <td style="padding:10px 8px;font-size:${i<3?'18px':'13px'}">${rank}</td>
+        <td style="padding:10px 8px;font-weight:${isMe?700:500}">
+          ${s.name}${isMe?` <span style="font-size:10px;color:var(--accent);font-family:'JetBrains Mono',monospace">(you)</span>`:''}
+        </td>
+        <td style="text-align:center;padding:10px 8px">
+          <div style="font-size:12px;font-weight:700;color:var(--accent)">${s.completed}<span style="color:var(--ink3);font-weight:400">/5</span></div>
+          <div style="margin-top:3px">${progress}</div>
+        </td>
+        ${bizCells}
+        <td style="text-align:right;padding:10px 8px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:14px">
+          ${isTheory ? `${s.totalScore}/${s.totalMax}` : `${s.pct}%`}
+        </td>
+      </tr>`;
+    });
+
+    html += `</tbody></table></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px">
+        <p style="font-size:11px;color:var(--ink3);font-family:'JetBrains Mono',monospace">${students.length} student${students.length!==1?'s':''} · ${new Date().toLocaleTimeString()}</p>
+        <button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="renderLB(currentLBType)">↻ Refresh</button>
+      </div>`;
+    el.innerHTML = html;
+  } catch(e) {
+    el.innerHTML = '<p style="color:var(--red);font-size:13px;text-align:center;padding:24px">Could not load results.</p>';
+    console.error(e);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   HOME NAVIGATION
+═══════════════════════════════════════════════════════════════════ */
+function goHome() {
+  selBiz = null;
+  document.querySelectorAll('.biz-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('landBtn').disabled = true;
+  document.getElementById('landBtn').textContent = 'Select a business →';
+  document.getElementById('topMode').textContent = 'Choose a business';
+  showScreen('landingScreen');
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════════════════════ */
+const BUSINESSES = [
+  {
+    id:0, emoji:"🤖", name:"ClarityLayer", sector:"B2B · SaaS · AI",
+    desc:"AI operational infrastructure for service businesses. Subscription: $49–$399/month.",
+    initCash:3000, initRep:40, initTeam:1,
+
+    sim:[
+      {
+        step:1, title:"The Idea Stage", lo:"Market Research",
+        stage:"Pre-Launch · Month 1",
+        narrative:"Bakhtiyar has spotted that small service businesses waste 10–20 hours a week on repetitive admin. He believes AI can fix this — but before spending any money, he needs to validate the idea.",
+        situation:"You have 2 weeks and a limited budget. How do you validate demand for ClarityLayer before building anything?",
+        decision:"Choose your market research approach:",
+        opts:[
+          { text:"Run 20 structured interviews with clinic and education centre managers — ask about their biggest workflow pain points", quality:"best", deltas:{cash:-200,rep:+15,team:0}, outcome:"You find a clear pattern: 80% mention 'scheduling chaos' and 'duplicate data entry'. You now have real customer language to build your pitch around. This is primary qualitative research at its best.", theory:"Primary research (interviews) gives specific, relevant insights directly from your target market. The depth of qualitative data here is more valuable than a 1,000-response survey — you're not yet testing scale, you're testing the problem." },
+          { text:"Post a quick survey on LinkedIn and analyse the 40 responses you get", quality:"ok", deltas:{cash:-50,rep:+5,team:0}, outcome:"You get some useful data but respondents are largely your existing network — not your target customer. The insights are directional but not deep enough to fully validate the problem.", theory:"Online surveys are cheaper and faster than interviews but produce shallower data. They are quantitative (numbers) not qualitative (reasons). Good for confirming, not discovering. Confirmation bias risk: people click agree to help you, not because they really have the problem." },
+          { text:"Skip research — you've seen the problem yourself, so just start building", quality:"bad", deltas:{cash:0,rep:-10,team:0}, outcome:"Six months later you've built features that solve YOUR problem, not your customers'. Two early adopters cancel because the platform doesn't map to how their businesses actually work. Costly lesson.", theory:"Building without research is the most common startup failure mode. Even founders who have experienced the problem themselves are not representative of the full market. Primary research reduces the risk of building a solution looking for a problem." }
+        ]
+      },
+      {
+        step:2, title:"Funding the Build", lo:"Sources of Finance",
+        stage:"Pre-Launch · Month 2",
+        narrative:"Interviews confirmed the problem is real. Bakhtiyar now needs £12,000 to build a minimum viable platform. His personal savings cover £3,000.",
+        situation:"The remaining £9,000 must come from somewhere. Three options are on the table.",
+        decision:"How do you fund the build?",
+        opts:[
+          { text:"Pitch to a Kazakhstani startup accelerator for seed funding — give up 8% equity in exchange for £10,000 + mentorship", quality:"best", deltas:{cash:+10000,rep:+20,team:0}, outcome:"The accelerator accepts. You gain not just money but access to their network of B2B clients — your first three pilot customers come from this network. Equity cost is real but the strategic value outweighs it at this stage.", theory:"Equity finance (angel/accelerator investment) suits pre-revenue startups with no trading history for a bank loan. The investor takes on risk in exchange for ownership. The key cost is dilution — you own less. The hidden benefit is often the network and expertise the investor brings." },
+          { text:"Apply for a government grant from Kazakhstan's digital innovation fund", quality:"ok", deltas:{cash:+8000,rep:+10,team:0}, outcome:"You receive £8,000 — no repayment, no equity given up. However the application took 6 weeks and came with reporting requirements. You're slightly delayed but fully funded without debt or dilution.", theory:"Government grants are free capital (no interest, no dilution) — the best form of finance in theory. The disadvantages: highly competitive, slow, often tied to specific spending conditions, and require ongoing compliance reporting. Best for businesses aligned with policy priorities (digital innovation, sustainability)." },
+          { text:"Take a £12,000 personal bank loan at 14% APR", quality:"bad", deltas:{cash:+12000,rep:0,team:0}, outcome:"You have the cash but monthly repayments of ~£280 start immediately — before you have a single paying customer. If the first three months go slowly, you're under serious cash pressure. This is a high-risk financing choice for a pre-revenue startup.", theory:"Loan capital requires repayment regardless of business performance. For pre-revenue startups, debt is the highest-risk finance option because cash outflow (repayments) starts before cash inflow (revenue). The 14% APR also makes it expensive. Equity finance is typically preferred at this stage." }
+        ]
+      },
+      {
+        step:3, title:"Pricing the Product", lo:"Marketing Mix — Price",
+        stage:"Launch · Month 4",
+        narrative:"The MVP is ready. Bakhtiyar has 5 pilot customers testing it for free. Now he needs to decide on the pricing structure before going public.",
+        situation:"He's considering three approaches to pricing ClarityLayer's subscription tiers.",
+        decision:"Choose your pricing strategy:",
+        opts:[
+          { text:"Tiered pricing: Starter £49/mo, Growth £149/mo, Scale £399/mo — each tier adds features", quality:"best", deltas:{cash:+500,rep:+15,team:0}, outcome:"The tiered structure captures different willingness-to-pay: small clinics take Starter, growing tutoring centres take Growth, business parks take Scale. Monthly recurring revenue builds predictably. The Growth tier (£149) becomes the most popular — as intended.", theory:"Tiered pricing (second-degree price discrimination) maximises revenue by offering different versions to customers with different budgets. In SaaS, it also creates an upgrade path — customers start on Starter and grow into Scale. Compare: penetration pricing (enter cheap, raise later) risks training customers to expect low prices." },
+          { text:"Single flat price: £99/month for everyone, simple and easy to explain", quality:"ok", deltas:{cash:+300,rep:+5,team:0}, outcome:"Some customers love the simplicity. But you're leaving money on the table — larger clients would have paid £399 — and pricing out smaller ones who could only afford £49. Revenue is lower than the tiered model.", theory:"Flat pricing is easy to communicate but fails to capture consumer surplus — the extra amount customers WOULD have paid above the price. Large clients subsidise small ones, or small clients are excluded entirely. Tiered pricing solves this but adds sales complexity." },
+          { text:"Freemium: free basic tier forever, charge only for premium features", quality:"bad", deltas:{cash:-200,rep:+10,team:0}, outcome:"You attract 40 free users quickly but only 3 convert to paid. Free users consume your support time and hosting costs. Six months in, you've spent more supporting free users than you've earned from paid ones. Cash flow turns negative.", theory:"Freemium works when the free tier is genuinely limited (Spotify, Dropbox) and conversion rates are high (>5%). For B2B SaaS targeting small businesses, free users often stay free. The cost of acquiring and supporting a free user must be recovered from paid conversion — which requires careful unit economics analysis before choosing freemium." }
+        ]
+      },
+      {
+        step:4, title:"First Hire", lo:"HRM — Recruitment",
+        stage:"Early Growth · Month 6",
+        narrative:"ClarityLayer now has 8 paying clients. Bakhtiyar is doing everything himself — sales, support, development. He urgently needs to hire a first employee.",
+        situation:"The role needed is a 'Customer Success Manager' — someone who onboards clients, handles support, and identifies upsell opportunities.",
+        decision:"How do you recruit and select this critical first hire?",
+        opts:[
+          { text:"Post a detailed job description on LinkedIn + structured interview with role-play scenario + 1-week paid trial project", quality:"best", deltas:{cash:-500,rep:+10,team:+1}, outcome:"You attract 18 applicants, shortlist 4, and the role-play reveals who can actually handle difficult client calls. The trial project shows real work quality. You hire Zarina — she onboards 3 clients in week one and reduces Bakhtiyar's support load by 60%.", theory:"Best-practice selection combines wide recruitment (LinkedIn), objective screening (structured interview with consistent criteria) and work sample testing (trial project). This reduces hiring bias and predicts job performance far better than unstructured interviews alone. The cost of a bad hire in a 2-person company is existential." },
+          { text:"Ask existing clients if they know anyone — hire the first credible referral", quality:"ok", deltas:{cash:-200,rep:+5,team:+1}, outcome:"A client refers her former colleague Dima. He's personable and knows the industry. He's a reasonable hire but wasn't the strongest candidate available — you just never saw the field. Works out okay but you got lucky.", theory:"Referral hiring is fast and cheap but narrows the candidate pool to the existing network. It can produce excellent hires but creates diversity risk and misses candidates outside the network. Fine for early-stage companies but should not replace a structured process for critical roles." },
+          { text:"Hire your university friend — he's smart, you trust him, and he'll work cheap", quality:"bad", deltas:{cash:-100,rep:-10,team:+1}, outcome:"Three months in, your friend is struggling with client calls and gets defensive when given feedback. You can't fire him without damaging the friendship. The company's reputation takes a hit when he mishandles a key client complaint. You eventually have a very painful conversation.", theory:"Hiring for trust/friendship rather than fit is one of the most common early-stage mistakes. Competence and commitment to the role must be assessed objectively. The selection process exists to find the best person for the job, not the most convenient. Personal relationships make performance management nearly impossible." }
+        ]
+      },
+      {
+        step:5, title:"Competitor Appears", lo:"Porter's Five Forces",
+        stage:"Growth · Month 9",
+        narrative:"A well-funded competitor launches in Kazakhstan — 'WorkflowAI', backed by a $2M seed round. Their product is similar to ClarityLayer but cheaper at £79/month flat.",
+        situation:"ClarityLayer has 15 clients and a strong reputation for personalised service. WorkflowAI has marketing budget and brand recognition but no local customer relationships.",
+        decision:"How do you respond to this new competitive threat?",
+        opts:[
+          { text:"Double down on personalisation: offer dedicated onboarding, custom workflow mapping, and a quarterly business review for each client", quality:"best", deltas:{cash:-300,rep:+20,team:0}, outcome:"Three of your clients are approached by WorkflowAI. None switch — they cite the 'personal service' as irreplaceable. Two new prospects choose ClarityLayer over WorkflowAI specifically because of your implementation support. Differentiation holds.", theory:"When a cost leader enters, a differentiator must reinforce what makes them different — not try to compete on price. Porter's Generic Strategies: if you're not the cheapest, be clearly the best for your target niche. ClarityLayer's competitive advantage is switching costs (customised workflows) and relationship depth — neither of which WorkflowAI can replicate quickly." },
+          { text:"Match WorkflowAI's price — drop your Growth tier from £149 to £79", quality:"bad", deltas:{cash:-800,rep:-5,team:0}, outcome:"Revenue drops by 35% overnight as existing clients reprice on renewal. You can no longer afford Zarina's salary at current client numbers. You've triggered a price war you can't win — WorkflowAI has 25x your funding.", theory:"Competing on price against a better-funded rival is almost always a losing strategy. Porter's Cost Leadership requires structural cost advantages — economies of scale, superior processes. ClarityLayer has neither. Cutting price destroys the margin needed to fund the differentiation that was the actual competitive advantage." },
+          { text:"Pivot to a completely different market — target hospitals instead of small businesses", quality:"ok", deltas:{cash:-500,rep:0,team:0}, outcome:"You avoid the direct competition but enter a new market with longer sales cycles, different compliance requirements, and no existing client references. Progress stalls for 3 months while you rebuild market knowledge. Not disastrous but not optimal.", theory:"Market Development (Ansoff) can make sense when competitive pressure is too intense. But pivoting mid-growth is costly — you abandon accumulated market knowledge and client relationships. A better response is often to reinforce existing advantage before considering a pivot." }
+        ]
+      },
+      {
+        step:6, title:"Scaling Decision", lo:"Ansoff Matrix / Economies of Scale",
+        stage:"Scale · Month 12",
+        narrative:"ClarityLayer ends Year 1 with 22 paying clients, positive cash flow, and a reputation for excellent service. Time to plan Year 2 growth.",
+        situation:"Three paths to scale are available. Each requires different resources and carries different risk.",
+        decision:"Choose your Year 2 growth strategy:",
+        opts:[
+          { text:"Market Penetration: hire 2 more sales staff and target 50 more service businesses in Almaty — same product, deeper in the existing market", quality:"best", deltas:{cash:-1000,rep:+15,team:+2}, outcome:"Lower risk growth — you know this customer, this market, and this product. Sales efficiency improves as you refine the pitch. By Month 18 you have 48 clients and positive word-of-mouth. Economies of scale begin to emerge: each new client costs less to acquire than the last.", theory:"Market Penetration (Ansoff) is the lowest-risk growth strategy — existing product, existing market. Economies of scale from a growing client base: fixed costs (software hosting, Bakhtiyar's salary) spread over more clients, reducing average cost per client. This is the correct first scaling move for most B2B SaaS businesses." },
+          { text:"Market Development: launch in Astana and Bishkek with the same platform", quality:"ok", deltas:{cash:-2000,rep:+10,team:+1}, outcome:"You pick up 8 new clients across two cities but the operational complexity triples — different time zones, different sales contacts, higher travel costs. You're stretched thin. Revenue grows but profitability doesn't improve.", theory:"Market Development (new geography, same product) carries higher risk than penetration — different customer behaviours, no local references, and higher operational costs. For a 2-person team, multi-city expansion before saturating the home market often spreads resources too thin to achieve sustainable growth in any market." },
+          { text:"Diversification: build a separate product — an AI recruiting tool — for a completely different market", quality:"bad", deltas:{cash:-3000,rep:-5,team:+1}, outcome:"Building a second product divides attention, depletes cash, and confuses your brand. Neither product reaches its potential. Two existing clients churn because support quality drops as the team is split. Classic failure of premature diversification.", theory:"Diversification (new product + new market) is the highest-risk Ansoff strategy — you have no existing advantage in either dimension. For early-stage companies, diversification before achieving dominance in the core market almost always damages both. Focus and depth in one market > spread across many." }
+        ]
+      }
+    ],
+
+    quiz:[
+      { lo:"Ansoff Matrix", q:"ClarityLayer wants to sell its EXISTING AI platform to corporate HR departments — a new customer type it hasn't served before. Which Ansoff strategy is this?", opts:{A:"Market Penetration — sell more to existing customers",B:"Market Development — existing product, new market segment",C:"Product Development — create a new AI product for HR",D:"Diversification — new product and new market"}, ans:"B", why:"Market Development = existing product × new market. The platform is unchanged; only the target customer shifts to corporate HR." },
+      { lo:"Porter's Generic Strategies", q:"ClarityLayer charges $49–$399/month and serves only service businesses. Which Porter strategy best describes this?", opts:{A:"Cost Leadership — lowest price across a broad market",B:"Differentiation — unique features targeting all business types",C:"Focused Differentiation — unique solution for a specific niche",D:"Stuck in the Middle — no clear strategy"}, ans:"C", why:"Focused Differentiation: niche market (service businesses) + differentiated product (operational AI translation). Not the cheapest, not for everyone — but clearly the best for its chosen segment." },
+      { lo:"Sources of Finance", q:"ClarityLayer needs £12,000 before it has paying customers. Which source is MOST appropriate?", opts:{A:"IPO on the stock exchange",B:"Bank loan secured against business assets",C:"Angel investor / seed funding for equity",D:"Mortgage on business premises"}, ans:"C", why:"Pre-revenue startups can't secure bank loans (no trading history, no collateral). Angels take equity in exchange for capital — no repayment obligation, which suits a startup with uncertain early cash flows." },
+      { lo:"Marketing Mix — Price", q:"ClarityLayer uses Starter $49 / Growth $149 / Scale $399. What pricing strategy is this?", opts:{A:"Penetration pricing — enter cheap then raise",B:"Price skimming — high price first then reduce",C:"Tiered pricing — different price points for different willingness to pay",D:"Cost-plus — costs plus a fixed margin at each tier"}, ans:"C", why:"Tiered pricing captures consumer surplus across segments. Each tier targets a different company size and budget. Standard SaaS best practice — maximises total revenue without excluding any segment." },
+      { lo:"Organisational Structure", q:"ClarityLayer grows to 15 staff. Which structure is most appropriate?", opts:{A:"Tall hierarchy with 5 management layers",B:"Functional structure with Sales, Tech and Operations departments",C:"Flat structure — all staff report to the founder",D:"Matrix structure with cross-functional project teams"}, ans:"B", why:"At 15 staff, functional structure brings specialisation and coordination. Flat structures work for 3–5 but become unmanageable at 15. Tall hierarchy is unnecessary at this size." },
+      { lo:"Motivation — Herzberg", q:"ClarityLayer already pays competitive salaries. What will most effectively INCREASE motivation (not just prevent dissatisfaction)?", opts:{A:"Raise salaries 10% above market",B:"Provide better office equipment",C:"Give developers full ownership of features they build + public credit + conference speaking",D:"Add more supervision and daily check-ins"}, ans:"C", why:"Herzberg: salary/conditions are hygiene factors — they prevent dissatisfaction but do NOT create motivation. Motivators (achievement, recognition, responsibility, the work itself) genuinely increase job satisfaction." },
+      { lo:"Stakeholder Management", q:"A large corporate client pays $399/month and could refer 20 more clients. Where do they sit on Mendelow's matrix?", opts:{A:"Low power / Low interest — minimal effort",B:"High power / Low interest — keep satisfied",C:"Low power / High interest — keep informed",D:"High power / High interest — key player, manage closely"}, ans:"D", why:"High power (revenue impact + referral power) + high interest (operations depend on ClarityLayer) = Key Player. Manage closely with regular contact and personalised service." }
+    ]
+  },
+
+  {
+    id:1, emoji:"🍱", name:"DASTAR", sector:"B2C · Marketplace · Kazakhstan",
+    desc:"Connects restaurants with consumers to rescue unsold food at a discount. 15–30% commission model.",
+    initCash:5000, initRep:30, initTeam:1,
+
+    sim:[
+      {
+        step:1, title:"Validating the Market", lo:"Market Research",
+        stage:"Idea Stage · Week 1",
+        narrative:"Arman has seen food waste first-hand working at his family's restaurant in Almaty. He believes an app connecting restaurants with bargain-hunting consumers could solve it — but he needs evidence.",
+        situation:"Before approaching any investors or restaurants, Arman needs to validate both sides of the marketplace: do restaurants want this, and do consumers?",
+        decision:"What's your research strategy?",
+        opts:[
+          { text:"Visit 15 restaurants in Almaty, speak to managers about end-of-day waste, and run a 50-person consumer focus group on willingness to buy discounted food", quality:"best", deltas:{cash:-300,rep:+20,team:0}, outcome:"Restaurant managers are enthusiastic — most waste 20–30% of food daily. The focus group reveals 78% would buy discounted food if quality was guaranteed. You have a two-sided market validation and real quotes for your pitch deck.", theory:"For marketplaces (two-sided platforms), you must validate BOTH sides of the market. A consumer product that suppliers won't join is worthless — and vice versa. Primary research (interviews + focus groups) gives qualitative depth to understand motivations, objections and willingness to pay before any product exists." },
+          { text:"Analyse secondary data: look up food waste statistics in Kazakhstan and competitor apps globally", quality:"ok", deltas:{cash:-50,rep:+5,team:0}, outcome:"You find compelling data — Kazakhstan wastes 30–40% of produced food. International apps like Too Good To Go validate the model. But you still don't know if Almaty restaurants will join YOUR platform or if Kazakhstani consumers will pay.", theory:"Secondary research (existing data) is fast and cheap but lacks local specificity. Global data on food waste validates the macro problem; it doesn't validate your specific solution in your specific market. Use secondary data to frame the pitch, but don't mistake global evidence for local validation." },
+          { text:"Just launch a beta version — real data from real users is better than any survey", quality:"bad", deltas:{cash:-1000,rep:-5,team:0}, outcome:"You build a basic app in 3 weeks and onboard 5 restaurants. But the UX is confusing and consumers don't understand the concept. Most bags go unsold. You've spent £1,000 building something you could have invalidated (or validated) with 15 conversations.", theory:"'Build it and see' (lean without research) works when the cost of building is near-zero. For a marketplace, the cost of building both sides of the platform without validation is high. Research first, then build the smallest possible test of your validated hypothesis." }
+        ]
+      },
+      {
+        step:2, title:"The Commission Question", lo:"Break-Even Analysis",
+        stage:"Pre-Launch · Month 2",
+        narrative:"DASTAR is ready to onboard restaurants. The business model works on commission: DASTAR takes a % of each sale, restaurants keep the rest.",
+        situation:"Fixed monthly costs are 150,000 KZT (hosting, marketing, Arman's minimal salary). The average rescue bag sells for 2,500 KZT. What commission rate maximises income while keeping restaurants happy?",
+        decision:"Set the commission rate:",
+        opts:[
+          { text:"20% commission — DASTAR earns 500 KZT per bag. Break-even = 300 bags/month (150,000 ÷ 500)", quality:"best", deltas:{cash:+500,rep:+10,team:0}, outcome:"The 20% rate feels fair to restaurants (they still earn 2,000 KZT on food they would have thrown away) and gives DASTAR a sustainable break-even of 300 bags/month — achievable with just 10 restaurants doing 1 bag/day each.", theory:"Break-even = Fixed costs ÷ Contribution per unit. At 20%: contribution = 500 KZT per bag, break-even = 300 bags/month. The rate must balance your break-even requirement against restaurants' willingness to participate. Too high → restaurants don't join. Too low → you never break even." },
+          { text:"30% commission — DASTAR earns 750 KZT per bag. Break-even = 200 bags/month", quality:"ok", deltas:{cash:+300,rep:-5,team:0}, outcome:"Financially better for DASTAR — lower break-even. But several restaurants refuse to join at 30%, saying it 'feels greedy'. You onboard fewer partners and growth is slower. The higher margin doesn't compensate for the smaller network.", theory:"Higher contribution per unit lowers break-even in units — but only if you can actually sell those units. In a marketplace, participation (network effects) is everything. A commission rate that drives away suppliers destroys the product. Price always interacts with volume." },
+          { text:"10% commission — DASTAR earns 250 KZT per bag. Break-even = 600 bags/month", quality:"bad", deltas:{cash:-300,rep:+5,team:0}, outcome:"Restaurants love the low rate. You onboard 25 in the first month. But at 600 bags/month break-even you need every restaurant to sell 24 bags/day — unrealistic. You're 6 months in and still loss-making despite a growing network.", theory:"Low contribution per unit requires very high volume to break even. For a new marketplace without established network effects, high-volume break-even is extremely risky. The financial model must be viable from the start — don't assume volume will solve a fundamentally low-margin structure." }
+        ]
+      },
+      {
+        step:3, title:"Gen Z Marketing", lo:"Marketing Mix — Promotion",
+        stage:"Launch · Month 3",
+        narrative:"DASTAR has 12 restaurant partners. Now it needs to attract consumers — specifically Gen Z Almaty residents aged 18–28 who are price-conscious and environmentally aware.",
+        situation:"The marketing budget is tight: 200,000 KZT (≈£350). Every tenge must work hard.",
+        decision:"Where do you spend the marketing budget?",
+        opts:[
+          { text:"Partner with 5 Kazakhstani TikTok creators (food/eco niche, 50–200k followers) for authentic 'rescue bag' content + referral discount codes", quality:"best", deltas:{cash:-200,rep:+25,team:0}, outcome:"Three videos go semi-viral. The referral code tracks 340 new app downloads in week one. Cost per acquisition: under £1. Gen Z engages because it's authentic, peer-recommended content — not advertising.", theory:"Influencer marketing + referral codes = below-the-line promotion targeting Gen Z's primary discovery channel (social media). Below-the-line is targeted, measurable (track codes) and trusted (peer recommendation vs brand advertising). Above-the-line (TV, billboards) would burn the entire budget on one execution with no measurement." },
+          { text:"Print 5,000 flyers and distribute near university campuses across Almaty", quality:"ok", deltas:{cash:-150,rep:+5,team:0}, outcome:"You reach students physically but response rate is low (estimated 0.5–1%). About 35 downloads traceable to flyer distribution. Cost per acquisition: ~£4. Not terrible but not optimal for this audience.", theory:"Physical promotional materials (flyers) are above-the-line in spirit even if local. The problem: Gen Z ignores paper. Digital channels have higher engagement rates for this demographic. Flyers work better for older, less digitally-native demographics." },
+          { text:"Run Facebook and Instagram paid ads targeting 18–28 year olds in Almaty", quality:"ok", deltas:{cash:-180,rep:+10,team:0}, outcome:"You get 180 app downloads at a cost per acquisition of ~£2. Decent but Instagram's algorithm favours paid content less than organic/influencer content, and the brand looks corporate rather than authentic.", theory:"Paid social advertising is measurable and targeted but increasingly ignored by Gen Z who can identify sponsored content instantly. Organic and influencer-driven content consistently outperforms paid ads for this demographic — authenticity is the currency. Paid ads work better for retargeting (people who've already heard of you)." }
+        ]
+      },
+      {
+        step:4, title:"A Crisis Hits", lo:"Managing Change / Contingency Planning",
+        stage:"Month 5",
+        narrative:"A food blogger posts that a rescue bag from one of DASTAR's partner restaurants contained spoiled food. The post gets 4,000 shares. Your App Store rating drops from 4.2 to 2.9 overnight.",
+        situation:"This is DASTAR's first public crisis. The restaurant claims the customer stored the food incorrectly. Your reputation and platform trust are at stake.",
+        decision:"How do you handle this?",
+        opts:[
+          { text:"Issue a public statement within 24 hours: apologise, announce a quality guarantee policy, remove the restaurant pending investigation, and offer affected users a free bag credit", quality:"best", deltas:{cash:-500,rep:+20,team:0}, outcome:"The rapid, transparent response is praised even by critics. The blogger posts a follow-up calling DASTAR 'the startup that took responsibility'. App rating recovers to 3.8 within two weeks. The quality guarantee becomes a selling point.", theory:"Crisis management: speed, transparency and accountability are the three pillars of effective crisis response. Delay = guilt in the court of public opinion. Blame-shifting destroys trust. A genuine quality guarantee (with financial backing) converts a threat into a proof point for quality standards. Contingency planning BEFORE the crisis would have meant this response was already scripted." },
+          { text:"Privately contact the restaurant and customer to resolve it quietly without a public statement", quality:"bad", deltas:{cash:-100,rep:-20,team:0}, outcome:"The attempt to handle it quietly is noticed. A second blogger screenshots DASTAR's non-response and writes 'food safety startup ignores safety complaint'. The story spreads. App downloads drop 60% that week.", theory:"In the social media era, 'no comment' is itself a statement. Stakeholders (customers, media) expect transparent communication, especially on safety issues. Silence implies guilt or negligence. Internal resolution of a public complaint must be accompanied by a public acknowledgement." },
+          { text:"Blame the restaurant publicly on social media — 'DASTAR's standards are high, this restaurant failed to meet them'", quality:"ok", deltas:{cash:-200,rep:-5,team:0}, outcome:"Restaurants see your public blame and three partners pause their partnership pending clarity on DASTAR's quality standards. Consumer trust improves slightly but supply-side confidence — which is existential for a marketplace — takes a hit.", theory:"Blame-shifting protects consumer reputation in the short term but destroys supplier relationships. For a two-sided marketplace, both sides are customers. Losing supplier trust is as damaging as losing consumer trust. A quality guarantee is more effective than blame because it gives consumers confidence without alienating partners." }
+        ]
+      },
+      {
+        step:5, title:"Expansion Decision", lo:"Ansoff Matrix",
+        stage:"Month 8",
+        narrative:"DASTAR has 35 restaurant partners in Almaty, 2,400 app users and positive cash flow. A potential partner in Astana has approached Arman about launching there.",
+        situation:"Expanding to Astana means the same app and concept in a new city. But it also means Arman splitting his time, higher operational costs, and starting the network-building from zero in a new market.",
+        decision:"Is now the right time to expand to Astana?",
+        opts:[
+          { text:"Not yet — first achieve 80 restaurant partners in Almaty (doubling density) before expanding geographically", quality:"best", deltas:{cash:+500,rep:+10,team:0}, outcome:"You refuse the Astana opportunity but grow Almaty to 72 partners and 5,800 users over the next 4 months. Unit economics are now robust. When you eventually launch Astana, the Almaty playbook is proven and replicable.", theory:"Ansoff Matrix: Market Penetration (more of the existing market) before Market Development (new geography). The mistake most marketplaces make is expanding geographically before achieving local density. Network effects compound within a geography: more restaurants → more consumers → more restaurants. Diluting across two cities before achieving density in one produces two weak markets instead of one strong one." },
+          { text:"Accept the Astana opportunity now — first mover advantage in a new city is valuable", quality:"ok", deltas:{cash:-1000,rep:+5,team:+1}, outcome:"You onboard 8 Astana restaurants but Arman's attention is split. Almaty growth stalls at 38 partners. Astana is too small to be self-sustaining yet. You're maintaining two weak networks instead of one strong one. Not a disaster but growth slows significantly.", theory:"First-mover advantage in a marketplace is real — but it's only durable if you can actually build density in the new market before competitors. Geographic expansion with insufficient resources produces the worst of both worlds: you're not strong anywhere." },
+          { text:"Franchise the model — sell the right to operate DASTAR in Astana to a local partner", quality:"ok", deltas:{cash:+2000,rep:0,team:0}, outcome:"The Astana franchise generates an upfront fee but the franchisee runs it poorly — lower quality standards, a food safety incident mirrors your Month 5 crisis. The brand you built in Almaty suffers by association.", theory:"Franchising (inorganic growth) allows fast geographic expansion without the founder's time — but you give up control over quality and brand execution. For a brand where food safety is the core promise, quality control of the franchise is existential. Franchising works when brand standards can be easily enforced and monitored." }
+        ]
+      },
+      {
+        step:6, title:"Investor Pitch", lo:"Financial Ratios / Investment Appraisal",
+        stage:"Month 12",
+        narrative:"DASTAR ends Year 1 with 42 restaurant partners, 6,200 app users, monthly revenue of 3,500,000 KZT and monthly operating costs of 1,800,000 KZT.",
+        situation:"A Kazakhstan venture fund offers 15,000,000 KZT for 20% equity. But they want to see your financial projections and the assumptions behind them.",
+        decision:"How do you present your financials to the investor?",
+        opts:[
+          { text:"Show transparent figures: current monthly profit margin of 48.6%, payback on initial investment already achieved, and a credible bottom-up projection for Year 2 (conservative, base, optimistic scenarios)", quality:"best", deltas:{cash:+15000,rep:+20,team:0}, outcome:"The investor appreciates the honesty and the scenario modelling. They've seen too many startups with hockey-stick projections that collapse. The transparent presentation closes the deal. DASTAR raises 15M KZT.", theory:"Gross profit margin = (Revenue − COGS) / Revenue × 100. DASTAR's: (3,500,000 − 1,800,000) / 3,500,000 × 100 = 48.6% — strong for a marketplace. Investors value accuracy and intellectual honesty over optimistic projections. Scenario planning (conservative/base/optimistic) demonstrates strategic thinking and risk awareness." },
+          { text:"Project 10x revenue growth in Year 2 — 'hockey stick' curve showing massive user growth", quality:"bad", deltas:{cash:-500,rep:-15,team:0}, outcome:"The experienced VC immediately challenges the assumptions. When you can't justify the numbers, the meeting ends early. Worse, word travels in the Almaty startup community that DASTAR 'doesn't know their numbers'. Two other interested investors pass.", theory:"Hockey stick projections without underlying assumptions are the fastest way to lose experienced investor trust. Investors have seen hundreds of pitches — they know how to spot fabricated projections. Credibility is more valuable than ambition in financial presentations. Know your unit economics cold: cost per acquisition, lifetime value, monthly churn." },
+          { text:"Focus the pitch entirely on the social impact story — food waste reduction stats, lives improved, sustainability credentials", quality:"ok", deltas:{cash:+5000,rep:+10,team:0}, outcome:"You attract a smaller impact investor who gives 5M KZT — but this is a third of what you needed. The VC fund passes: 'compelling mission but we couldn't assess financial viability'. Impact alone doesn't close commercial investment rounds.", theory:"Social impact and financial returns must BOTH be demonstrated to commercial investors. Impact-only pitches attract impact investors (foundations, development banks) who offer lower amounts and often with more conditions. Venture capital requires evidence of financial returns — the mission is the context, not the business case." }
+        ]
+      }
+    ],
+
+    quiz:[
+      { lo:"PESTLE Analysis", q:"Kazakhstan generates 30–40% food waste. A new law requires restaurants to report disposal methods. Which PESTLE factors are these?", opts:{A:"Economic and Social",B:"Social and Legal",C:"Environmental and Legal",D:"Political and Technological"}, ans:"C", why:"Food waste volume = Environmental (physical ecological impact). Disclosure law = Legal (government legislation requiring compliance). Don't confuse 'laws about the environment' with Environmental — legislation is always Legal." },
+      { lo:"Break-Even Analysis", q:"DASTAR earns 500 KZT per order. Fixed monthly costs = 150,000 KZT. What is the monthly break-even in orders?", opts:{A:"75 orders",B:"150 orders",C:"300 orders",D:"600 orders"}, ans:"C", why:"Break-even = Fixed costs ÷ Contribution per unit = 150,000 ÷ 500 = 300 orders. At 300 orders, all fixed costs are covered. Every order above 300 is pure contribution to profit." },
+      { lo:"Boston Matrix", q:"DASTAR has 15% share in Kazakhstan's food delivery market which is growing at 25% per year. Where does this place DASTAR on the Boston Matrix?", opts:{A:"Cash Cow — high share, low growth",B:"Star — high share, high growth",C:"Problem Child — low share, high growth",D:"Dog — low share, low growth"}, ans:"C", why:"Low relative market share + high-growth market = Problem Child. It has potential to become a Star if it can grow share, but currently needs investment without guaranteed returns." },
+      { lo:"Leadership Styles", q:"DASTAR's founder needs the Astana team to work independently with minimal supervision. Which leadership style is most appropriate?", opts:{A:"Autocratic — all decisions made centrally",B:"Paternalistic — decide but explain and show concern",C:"Democratic — involve the team in every decision",D:"Laissez-faire — give full autonomy to make operational decisions"}, ans:"D", why:"Remote, experienced teams needing quick local decisions require laissez-faire (delegative) leadership. This only works if the team is competent — which is why good selection (HRM) is essential before delegating." },
+      { lo:"HRM — Recruitment", q:"DASTAR needs a City Manager for Astana. Which recruitment and selection process is most appropriate?", opts:{A:"Promote an existing delivery driver internally",B:"Online job ad + CV screening + structured interview + trial period",C:"Headhunt directly from competitor firms via LinkedIn",D:"Ask the founder's network for informal recommendations"}, ans:"B", why:"For a key management role: wide recruitment net (online ad) + objective selection (structured interview with criteria) + work sample test (trial period). This reduces bias and predicts real job performance. Cost of a bad hire in a key role is very high." },
+      { lo:"Investment Appraisal", q:"DASTAR invests 5,000,000 KZT in an app upgrade. Additional revenue: Y1: 1,500,000; Y2: 2,000,000; Y3: 2,500,000 KZT. What is the payback period?", opts:{A:"1 year",B:"Exactly 2 years",C:"Between 2 and 3 years",D:"Never — total inflows don't recover the investment"}, ans:"C", why:"Cumulative: Y1 = 1.5M (still −3.5M); Y2 = 3.5M (still −1.5M); Y3 partial: 1.5M ÷ 2.5M = 0.6 years. Payback = 2.6 years — between 2 and 3." },
+      { lo:"Marketing Mix — Promotion", q:"DASTAR targets Gen Z (18–28) in Almaty. Marketing budget is tight. Which promotional strategy is most effective?", opts:{A:"TV advertising on national Kazakhstani channels",B:"Newspaper inserts in print publications",C:"TikTok/Instagram content + influencer partnerships + referral discount codes",D:"Billboards near shopping malls"}, ans:"C", why:"Gen Z discovers brands through social media (TikTok, Instagram). Below-the-line promotion with influencers + referral codes is measurable, targeted, and trusted (peer recommendation). TV and print are expensive and largely ignored by this demographic." }
+    ]
+  },
+
+  {
+    id:2, emoji:"🚐", name:"Wheels Escape", sector:"Tourism · Hardware · Kazakhstan",
+    desc:"RV camper van rental for eco-tourism in Kazakhstan. Targets young travellers, families and hunters.",
+    initCash:8000, initRep:35, initTeam:2,
+
+    sim:[
+      {
+        step:1, title:"Fleet Financing", lo:"Sources of Finance",
+        stage:"Startup · Month 1",
+        narrative:"Dana has a dream: convert 5 camper vans into mobile eco-tourism experiences for Kazakhstan's vast landscapes. But 5 vans at 8,000,000 KZT each = 40,000,000 KZT total. She has 3,000,000 KZT in savings.",
+        situation:"The remaining 37,000,000 KZT must be financed. The vans are physical assets with clear resale value.",
+        decision:"How do you finance the fleet?",
+        opts:[
+          { text:"Secure a bank loan using the 5 vans as collateral — the bank lends against the asset value", quality:"best", deltas:{cash:+37000,rep:+10,team:0}, outcome:"The bank agrees to a 5-year loan at 12% APR, secured against the vans. Monthly repayments are covered by booking revenue from month 3. The matching principle: long-term assets financed by long-term debt.", theory:"The 'matching principle' in finance: long-term assets (vans — useful for 10+ years) should be financed by long-term capital. Bank loans secured on physical assets are standard for asset-heavy businesses. The van's resale value provides the bank's security. Leasing is an alternative — lower upfront cost but you don't own the asset." },
+          { text:"Lease the vans from a dealer — pay monthly, no large upfront sum", quality:"ok", deltas:{cash:+5000,rep:+5,team:0}, outcome:"Lower upfront capital requirement. But you never own the vans, limiting customisation (you can't fit them out as full eco-tourism experiences without the dealer's permission). Lease costs are higher than loan repayments over 5 years.", theory:"Leasing preserves cash flow (no large initial outlay) and is off-balance-sheet in some accounting treatments. But it's more expensive long-term than buying and you don't build equity in the asset. For Wheels Escape, van customisation (cooking kit, camping gear, branding) is core to the product — which ownership-via-loan enables better." },
+          { text:"Crowdfund on Kickstarter — offer early-bird booking packages to pre-sell tours", quality:"ok", deltas:{cash:+10000,rep:+20,team:0}, outcome:"You raise 10,000,000 KZT from 150 adventure-travel enthusiasts who pre-purchase tour packages. Great brand awareness, no debt, no equity given. But pre-sold customers expect their tours within 6 months — creating a delivery pressure before the business is fully operational.", theory:"Crowdfunding (reward-based) generates cash with no interest and no equity dilution. The cost is commitment: pre-sold customers become creditors if you don't deliver. It also acts as market validation — if the campaign fails, that's data. Works especially well for experiential products with strong visual/emotional appeal." }
+        ]
+      },
+      {
+        step:2, title:"Van Conversion", lo:"Operations — Quality",
+        stage:"Month 2",
+        narrative:"The vans need to be converted into functional eco-tourism vehicles — beds, kitchen, storage, solar power, branding. Dana gets two quotes.",
+        situation:"Quote A: a professional vehicle conversion company, £18,000 per van, 6-week timeline, 2-year warranty. Quote B: a local craftsman Bakyt who Wheels Escape met at an event, £11,000 per van, 3-week timeline, no warranty.",
+        decision:"Who converts the vans?",
+        opts:[
+          { text:"Professional conversion company — more expensive but standardised quality, warranty and faster support if something breaks on the road", quality:"best", deltas:{cash:-18000,rep:+15,team:0}, outcome:"The conversions are clean, reliable and consistent across all 5 vans. When a gas fitting fails on Tour 3, the warranty covers a same-day repair. Customer reviews praise the 'professional finish'. Zero safety incidents in Year 1.", theory:"For a hospitality product (customers LIVE in these vans), quality is not negotiable — a safety failure is both a legal liability and reputational catastrophe. Quality control at the operations input stage (van build quality) prevents problems in the service delivery stage. TQM principle: get it right at source rather than inspecting failures later." },
+          { text:"Bakyt the local craftsman — cheaper, faster, more flexible on customisation", quality:"bad", deltas:{cash:-11000,rep:-10,team:0}, outcome:"Van 2 has an electrical fault on its first commercial tour — the solar system shorts out. No warranty, Bakyt is on another job. The customer demands a refund plus compensation. The refund alone costs more than the saving on the build. One negative TripAdvisor review damages bookings for 2 months.", theory:"Variable cost per unit (lower build cost) must be weighed against variable quality outcomes (higher failure risk). For a customer-facing product, one poor quality experience triggers review damage that costs multiples of the quality saving. The 'cost of quality' framework: prevention costs (pay more upfront) are always cheaper than failure costs (refunds, reputation damage, legal risk)." }
+        ]
+      },
+      {
+        step:3, title:"Pricing the Experience", lo:"Break-Even",
+        stage:"Launch · Month 4",
+        narrative:"Vans are ready. Fixed monthly costs: loan repayments (1,200,000 KZT) + insurance (150,000 KZT) + storage (100,000 KZT) + admin (200,000 KZT) = 1,650,000 KZT. Variable costs per night: fuel allowance + cleaning + maintenance = 12,000 KZT.",
+        situation:"Dana is deciding the nightly rental rate. Market comparison: basic camper hire = 30,000 KZT/night; premium eco-lodges = 80,000 KZT/night.",
+        decision:"Set the nightly price:",
+        opts:[
+          { text:"45,000 KZT per night — premium positioning, contribution = 33,000 KZT, break-even = 50 nights/month (10 per van)", quality:"best", deltas:{cash:+500,rep:+15,team:0}, outcome:"The premium price attracts customers who value the experience, not just the price. At 10 nights per van per month (33% occupancy), you cover all fixed costs. In peak summer months, occupancy hits 70% — strong margin of safety.", theory:"Break-even = 1,650,000 ÷ 33,000 = 50 nights. With 5 vans, that's 10 nights per van per month = 33% occupancy. Margin of safety at 70% summer occupancy: (70×5)−50 = 300 nights above break-even. Premium pricing also supports the 'eco-tourism experience' positioning — low prices signal low quality." },
+          { text:"30,000 KZT per night — compete on price to maximise bookings, contribution = 18,000 KZT", quality:"bad", deltas:{cash:-500,rep:-5,team:0}, outcome:"Break-even jumps to 91.7 nights/month (18.3 per van). At 33% occupancy you need 165 booking-nights — only achievable in peak summer for 1–2 months. Most of the year you're loss-making. Price-competing with basic camper hire destroys the premium positioning your product deserves.", theory:"Lower price = lower contribution per unit = higher break-even volume. For a quality product with high fixed costs, low pricing creates a volume trap: you need far more customers to cover costs, which may not be achievable — especially in a seasonal business. Premium pricing with lower volume is often more sustainable than volume pricing in a seasonal hospitality business." }
+        ]
+      },
+      {
+        step:4, title:"Staffing the Season", lo:"HRM — Motivation",
+        stage:"Month 5",
+        narrative:"Summer bookings are full. Dana needs 5 driver-guides who work June–August, then have no income from October–April. She's struggling to attract experienced guides for a seasonal contract.",
+        situation:"Two experienced guides from last year say they need year-round income stability or they'll take permanent positions elsewhere.",
+        decision:"How do you retain and motivate your seasonal team?",
+        opts:[
+          { text:"Offer a year-round retainer: 50,000 KZT/month in off-season as a 'development and route planning' retainer, plus full guide pay in summer", quality:"best", deltas:{cash:-1500,rep:+20,team:+2}, outcome:"Both experienced guides stay and bring a third recruit. The off-season 'development' work produces two new routes and a partnership with a hunting outfitter. Guides feel valued and invested in the business year-round.", theory:"Maslow's Hierarchy: seasonal workers with no off-season income are stuck at Physiological and Safety needs (tiers 1–2). You cannot motivate them with Esteem or Self-Actualisation interventions until basic security is guaranteed. The retainer addresses Safety needs, enabling higher-level motivation. Cost of retainer vs cost of rehiring and retraining experienced guides: the retainer wins." },
+          { text:"Offer performance bonuses during the season — top-rated guides earn up to 2x pay", quality:"ok", deltas:{cash:-300,rep:+10,team:0}, outcome:"Guides work harder during summer and ratings improve. But the two experienced guides still leave for permanent positions in October. You spend 6 weeks recruiting replacements in spring.", theory:"Performance bonuses address Esteem needs (recognition, achievement) but do nothing for Safety needs (income continuity). Herzberg: financial bonuses are a hygiene factor — they prevent dissatisfaction when absent but don't create motivation to stay if the fundamental insecurity (no income 6 months/year) isn't addressed." },
+          { text:"Increase the day rate by 20% for the summer season only", quality:"ok", deltas:{cash:-500,rep:+5,team:0}, outcome:"Guides appreciate the higher summer pay but still face 6 months without income. One stays, one leaves. The higher day rate partially compensates but doesn't solve the core problem.", theory:"Higher pay addresses the financial dimension but doesn't resolve the security dimension. Maslow: Safety needs require continuity, not just amount. A seasonal worker earning 20% more during the season is still earning 0% during the off-season — the fundamental anxiety remains." }
+        ]
+      },
+      {
+        step:5, title:"A Negative Review", lo:"Stakeholder Management",
+        stage:"Month 7",
+        narrative:"An influential Kazakhstani travel blogger posts: 'Beautiful concept, terrible communication. I had to call 8 times to get a booking confirmation. Wheels Escape clearly aren't ready for prime time.' The post gets 12,000 views.",
+        situation:"The blogger has 45,000 Instagram followers (high power over your target market) and moderate ongoing interest in the Kazakhstani travel scene.",
+        decision:"How do you respond?",
+        opts:[
+          { text:"DM the blogger personally, acknowledge the failure, explain the fix you've implemented (booking confirmation system), and invite her on a complimentary press tour", quality:"best", deltas:{cash:-500,rep:+25,team:0}, outcome:"The blogger posts a follow-up: 'Wheels Escape responded immediately, owned the problem, and showed me exactly what they fixed. This is how startups should handle criticism.' The press tour post reaches 52,000 people. Net positive.", theory:"Mendelow: this blogger is High Power (45k followers in your exact target market) / High Interest (travel content creator in Kazakhstan). Key Player — manage very closely. The response converts a critic into an advocate. Transparency about the fix demonstrates genuine improvement, not just PR damage control." },
+          { text:"Post a public reply defending the business: 'Our booking process requires customers to confirm via email first — this is clearly stated on our website'", quality:"bad", deltas:{cash:-100,rep:-20,team:0}, outcome:"Followers pile on — 'typical startup blaming the customer'. Three new booking enquiries see the exchange and choose a competitor instead. The defensive public response turns a bad review into a reputational crisis.", theory:"Responding defensively to public criticism of a service failure almost always amplifies the negative sentiment. Even if technically correct (the customer DID miss the email step), the customer's experience was frustrating — and public audiences side with the frustrated customer. Acknowledge, apologise, improve, and communicate the improvement." },
+          { text:"Ignore the review — one blog post won't define the business", quality:"ok", deltas:{cash:0,rep:-10,team:0}, outcome:"The post stays visible in search results for 'Wheels Escape'. Three months later, prospective customers still find it with no response. The silence is interpreted as indifference. Booking conversion rate from referrals drops 15%.", theory:"Online reviews have long half-lives — they compound over time. A negative review without a response signals that the business doesn't care. For a hospitality business where booking decisions are heavily influenced by reviews, ignoring public feedback is a passive way to damage customer acquisition." }
+        ]
+      },
+      {
+        step:6, title:"Year 2 Strategy", lo:"SWOT / Ansoff",
+        stage:"Year End",
+        narrative:"Wheels Escape ends Year 1 with full summer bookings, 4.4/5 average rating, and a break-even achieved in Month 6. Cash flow is positive. Dana faces three strategic options for Year 2.",
+        situation:"The SWOT shows: Strength = unique concept + growing reputation. Weakness = seasonality + high fixed costs. Opportunity = Kazakhstan domestic tourism growing 44% in 5 years. Threat = potential competitors copying the model.",
+        decision:"What is your Year 2 strategy?",
+        opts:[
+          { text:"Add winter routes (ski resort transfers, ice fishing, New Year packages) — Product Development: new service for the existing customer base", quality:"best", deltas:{cash:+2000,rep:+15,team:+1}, outcome:"Winter bookings fill 40% of off-season capacity. The guides now have year-round work. Fixed cost coverage improves dramatically. The business is no longer purely seasonal — a key Weakness converted by exploiting an Opportunity (growing domestic tourism year-round).", theory:"SWOT to strategy: WO strategy (address the Weakness of seasonality by exploiting the Opportunity of growing domestic tourism). Ansoff: Product Development (new routes/experiences for the existing customer base). This directly addresses the highest-risk element of the business model — seasonal cash flow gap — while staying within the core competence of the business." },
+          { text:"Expand to Kyrgyzstan — same vans, new geography (Market Development)", quality:"ok", deltas:{cash:-2000,rep:+5,team:+1}, outcome:"You pick up bookings from adventure tourists visiting Kyrgyzstan but managing cross-border logistics, different insurance requirements and a 3-person team in two countries creates significant operational stress. Growth is slower than expected.", theory:"Market Development (new geography) makes sense when the domestic market is saturated or there's a clear pull from the new market. For Wheels Escape, domestic Kazakhstan has not been fully exploited — expanding before domestic saturation spreads limited resources too thin. And the business's Weakness (seasonality) follows you to Kyrgyzstan." },
+          { text:"Buy 5 more vans and double capacity in Kazakhstan (Market Penetration)", quality:"ok", deltas:{cash:-5000,rep:+5,team:+1}, outcome:"Summer is fully booked across 10 vans — great revenue. But winter kills cash flow across a larger fixed-cost base. The seasonality problem doubles in impact. You need a second loan and repayments are tight in October–March.", theory:"Market Penetration (more of the same in the existing market) is lower risk than geographic expansion. BUT if the existing market has a fundamental problem (seasonality), scaling it doubles the problem's impact. Fix the business model weakness first, then scale what works. More vans without solving seasonality = more fixed costs in winter." }
+        ]
+      }
+    ],
+
+    quiz:[
+      { lo:"SWOT → Strategy", q:"Wheels Escape has a unique concept (Strength) and domestic tourism is growing 44% (Opportunity). Which SWOT strategy uses this combination?", opts:{A:"SO Strategy: invest aggressively to capitalise on tourism growth",B:"ST Strategy: use the concept to defend against competitors",C:"WO Strategy: address maintenance costs with cheaper suppliers",D:"WT Strategy: reduce prices in a declining market"}, ans:"A", why:"SO = Strengths + Opportunities = growth strategy. Match internal strengths to external opportunities. SO is the most aggressive and optimistic SWOT quadrant." },
+      { lo:"Ansoff Matrix", q:"Wheels Escape: (A) adds fishing guides to Kazakhstan packages; (B) launches in Kyrgyzstan with the same vans. Which Ansoff strategies are A and B?", opts:{A:"A = Market Penetration; B = Market Development",B:"A = Product Development; B = Market Development",C:"A = Diversification; B = Product Development",D:"A = Market Development; B = Diversification"}, ans:"B", why:"A = new service (fishing guides) in existing market = Product Development. B = same product (vans) in new geography = Market Development. Has the product changed? Has the market changed? Answer both questions." },
+      { lo:"Sources of Finance", q:"Wheels Escape needs to buy 5 vans at 8M KZT each (total: 40M KZT). Which source is MOST appropriate?", opts:{A:"Retained profit from one year of trading",B:"Bank loan secured against the vans as collateral",C:"IPO on the stock exchange",D:"Trade credit from the van supplier"}, ans:"B", why:"Matching principle: long-term assets (vans, useful 10+ years) → long-term finance (secured bank loan). Vans have clear resale value = ideal collateral. IPO unavailable to small private business. Trade credit is short-term finance, wrong for a 40M KZT asset." },
+      { lo:"Operations — 4Vs", q:"Wheels Escape has high variety (different trip types), high visibility (customers live in the van), high variation in demand. Which operations profile is this?", opts:{A:"Mass production — high volume, low variety",B:"Project — unique one-offs, very low volume",C:"Service operations — high variety, high visibility, each journey customised",D:"Batch — groups of vans serviced identically"}, ans:"C", why:"4Vs model: high variety + high visibility + high variation = professional/custom service operations. Each trip is essentially unique. These have high unit costs but command premium prices through customisation." },
+      { lo:"Break-Even", q:"Wheels Escape: price = 45,000 KZT/night; variable cost = 12,000 KZT/night; fixed costs = 1,650,000 KZT/month. What is the monthly break-even in nights?", opts:{A:"25 nights",B:"37 nights",C:"50 nights",D:"55 nights"}, ans:"C", why:"Contribution = 45,000 − 12,000 = 33,000 KZT. Break-even = 1,650,000 ÷ 33,000 = 50 nights/month. With 5 vans = 10 nights per van = 33% occupancy. Achievable in all seasons." },
+      { lo:"Motivation — Maslow", q:"Wheels Escape's seasonal guides have no income October–April. Using Maslow, which need is unmet and what should Wheels Escape do?", opts:{A:"Esteem needs — give awards and recognition in off-season",B:"Self-actualisation — let them design new routes",C:"Physiological and Safety needs — provide year-round income security",D:"Love/Belonging — organise winter team events"}, ans:"C", why:"No income = unmet Physiological and Safety needs (tiers 1–2). Maslow: lower tiers must be satisfied before higher tiers motivate. Giving awards (esteem) to someone who can't pay rent has zero motivational effect. Fix the foundation first." }
+    ]
+  },
+
+  {
+    id:3, emoji:"☕", name:"Safe Cafe", sector:"Food & Bev · Wellness · Almaty",
+    desc:"Allergen-transparent cafe in Kazakhstan. Fully labelled menus for gluten, lactose and sugar-free customers.",
+    initCash:4000, initRep:25, initTeam:2,
+
+    sim:[
+      {
+        step:1, title:"Finding the Right Location", lo:"Marketing Mix — Place",
+        stage:"Pre-Launch · Month 1",
+        narrative:"Samal has found three potential locations for Safe Cafe's first site in Almaty. Each has very different foot traffic and customer profiles.",
+        situation:"Location A: Mega Mall food court — 25,000 visitors/day, rent 800,000 KZT/month, mainstream crowd. Location B: Near Narxoz University — 3,000 students/day, rent 350,000 KZT/month, health-conscious Gen Z. Location C: Alatau district residential area — 500 families/day, rent 180,000 KZT/month, established local community.",
+        decision:"Choose Safe Cafe's first location:",
+        opts:[
+          { text:"Near Narxoz University — lower rent, high-concentration of exactly the target demographic (health-conscious Gen Z with dietary restrictions)", quality:"best", deltas:{cash:-350,rep:+20,team:0}, outcome:"University students with dietary restrictions become loyal daily customers. Word spreads through student networks — allergen-conscious students refer others specifically. Lower rent means the break-even is achievable within 4 months. The location aligns perfectly with the target segment.", theory:"Marketing Mix — Place: the location must maximise access for the target segment, not just overall footfall. 25,000 general visitors (Mega Mall) generates fewer qualified prospects than 3,000 targeted visitors (university students with dietary restrictions). Rent as % of revenue also matters — 800,000 KZT/month rent requires very high sales to be viable." },
+          { text:"Mega Mall food court — maximum footfall even if rent is high and the audience is broader", quality:"ok", deltas:{cash:-800,rep:+10,team:0}, outcome:"You get customers but many are curious triers, not regular customers with dietary restrictions. High rent requires 95,000 KZT/day in revenue to break even — achievable in busy weekends but not weekdays. Cash flow is volatile.", theory:"High footfall ≠ high conversion for a niche product. Safe Cafe's value proposition is specific to people with dietary restrictions — this is a small % of general mall traffic. The economics of serving a niche in a mass venue rarely work: high fixed costs, low conversion rates, high staff requirements." },
+          { text:"Alatau residential area — build community loyalty with local families over time", quality:"ok", deltas:{cash:-180,rep:+15,team:0}, outcome:"Very low rent and genuine community warmth. But the number of residents with diagnosed allergen conditions is small, and word spreads slowly. Revenue builds gradually — sustainable but slow growth.", theory:"Niche targeting in a residential area reduces acquisition cost (community word-of-mouth) but limits the addressable market size. For a concept that needs to build awareness of its unique value proposition, lower-traffic locations prolong the Introduction stage of the Product Life Cycle — requiring patience and external awareness-building." }
+        ]
+      },
+      {
+        step:2, title:"Staff Training", lo:"HRM — Training",
+        stage:"Pre-Launch · Month 2",
+        narrative:"Samal is hiring 4 cafe staff. The core competency they must have: deep knowledge of allergens, cross-contamination risks, and accurate menu labelling. One wrong ingredient claim could hospitalise a customer with a severe allergy.",
+        situation:"Two training options are available.",
+        decision:"How do you train your team?",
+        opts:[
+          { text:"Enroll all staff in a certified Food Allergen Management course (3 days, off-the-job, 45,000 KZT per person) before serving any customers", quality:"best", deltas:{cash:-180,rep:+20,team:0}, outcome:"All staff pass the certification. On opening day, a customer with severe coeliac disease tests the team with detailed questions — every staff member answers correctly. She becomes a loyal ambassador. In 6 months there are zero allergen incidents.", theory:"Off-the-job training: structured, consistent, certifiable, and appropriate for safety-critical skills. The 'cost of quality' framework: prevention cost (training: 180,000 KZT) vs failure cost (one hospitalisation: legal liability, closure, reputational damage worth 100x more). For allergen management, there is no acceptable failure rate." },
+          { text:"On-the-job training — staff learn the menu from Samal during their first week while serving customers", quality:"bad", deltas:{cash:+0,rep:-15,team:0}, outcome:"Week 2: a staff member tells a gluten-intolerant customer the buckwheat wrap is 'probably fine' — it was cross-contaminated during prep. The customer has a moderate reaction. No hospitalisation, but they post about it publicly. The incident contradicts Safe Cafe's entire brand promise.", theory:"On-the-job training is inappropriate for safety-critical competencies. Errors happen in front of real customers with real consequences. The knowledge gap between 'being trained' and 'knowing enough to avoid a safety incident' is closed by formal certification. Cost saving on training is false economy when the first failure costs the business its credibility." }
+        ]
+      },
+      {
+        step:3, title:"Product Lifecycle — Launch", lo:"Product Life Cycle",
+        stage:"Launch · Month 3",
+        narrative:"Safe Cafe opens. Samal has a high-quality product but faces the reality of the Introduction stage: low awareness, high costs, and slow initial sales.",
+        situation:"Average daily revenue in week 1: 45,000 KZT. Fixed costs: 280,000 KZT/month. Variable cost per item: 35% of selling price. Break-even requires approximately 60,000 KZT/day.",
+        decision:"How do you accelerate through the Introduction stage?",
+        opts:[
+          { text:"Host a 'Free Allergen Testing Day' — partner with an Almaty allergist to offer free consultations, and give each attendee a 500 KZT voucher for Safe Cafe", quality:"best", deltas:{cash:-300,rep:+25,team:0}, outcome:"180 people attend. The allergist endorses Safe Cafe publicly on Instagram. 65 attendees become regular weekly customers. The event generates press coverage in an Almaty lifestyle magazine. Daily revenue reaches 68,000 KZT within 3 weeks of the event.", theory:"In the Introduction stage, the primary marketing objective is awareness-building among the specific target segment. Vouchers (below-the-line promotion) combined with a credible third-party endorsement (the allergist) address both awareness and trust simultaneously. The event costs 300,000 KZT but acquires 65 regular customers — cost per customer acquisition: ~4,600 KZT." },
+          { text:"Run a loyalty card scheme — buy 9 coffees, get 1 free", quality:"ok", deltas:{cash:-100,rep:+5,team:0}, outcome:"Existing customers appreciate the loyalty reward. But you don't have many existing customers yet — loyalty schemes retain customers, they don't acquire new ones. Revenue grows slowly; you're still below break-even at month 5.", theory:"Loyalty schemes operate during the Growth/Maturity stage to reduce churn — they reward existing customers. In the Introduction stage, the priority is acquisition not retention. A loyalty scheme with no customers to retain is premature. Sequence matters: first acquire (Introduction), then retain (Growth/Maturity)." },
+          { text:"Reduce all prices by 20% to attract price-sensitive students on a tight budget", quality:"ok", deltas:{cash:-200,rep:+10,team:0}, outcome:"Traffic increases but you're selling allergen-free food — which has genuinely higher ingredient costs — at discounted prices. Margins collapse. Students who came for the price aren't loyal to the allergen-free concept specifically.", theory:"Penetration pricing in the Introduction stage can build rapid volume but risks two problems: (1) it trains customers to expect low prices, making it hard to raise them later; (2) for a premium/specialised product, low prices can actually signal low quality — undermining the trust that allergen-conscious customers require. Price signals quality in this market." }
+        ]
+      },
+      {
+        step:4, title:"Supplier Problem", lo:"Operations — Supply Chain",
+        stage:"Month 5",
+        narrative:"Safe Cafe's certified gluten-free flour supplier suddenly doubles their price following a harvest shortage. This flour is used in 40% of Safe Cafe's menu items. The alternative is a non-certified supplier whose product 'might' be free of cross-contamination.",
+        situation:"Samal must decide within 48 hours or the menu needs to be temporarily reduced.",
+        decision:"How do you handle the supply chain disruption?",
+        opts:[
+          { text:"Accept the price increase and absorb it short-term while urgently sourcing a second certified supplier as backup", quality:"best", deltas:{cash:-500,rep:+10,team:0}, outcome:"Margin dips for 6 weeks while the second certified supplier is qualified. But Safe Cafe's brand promise is maintained intact. No customer-facing disruption. The lesson: single-supplier dependency is a strategic vulnerability — dual sourcing is now standard practice.", theory:"Operations management: supply chain resilience requires multiple suppliers for critical inputs. Single-supplier dependency creates a 'single point of failure' — exactly what happened here. The short-term cost of accepting the price increase is lower than the reputational cost of using uncertified ingredients. Contingency planning should have anticipated this." },
+          { text:"Switch to the uncertified supplier to maintain margin — customers probably won't notice", quality:"bad", deltas:{cash:+200,rep:-30,team:0}, outcome:"A coeliac customer has a reaction. An investigation reveals uncertified flour. Safe Cafe is forced to close for a hygiene audit. The Almaty health authority issues a public warning. Three months later, after reopening, revenue is 40% below pre-incident levels.", theory:"In an allergen-transparent business, the brand IS the certification standard. Using uncertified ingredients isn't just a quality failure — it's fraud (claiming allergen-free status you can't guarantee). The reputational and legal consequences are existential. Operations decisions must always be filtered through the brand's core promise." },
+          { text:"Temporarily remove the affected items from the menu and communicate clearly to customers why", quality:"ok", deltas:{cash:-300,rep:+5,team:0}, outcome:"Some customers are disappointed but most appreciate the transparency. 'Better to tell us than to risk our health' is the common response. Revenue drops 15% during the 3-week shortage. Trust is maintained and the menu is fully restored when a new certified supplier is found.", theory:"Transparent communication during supply failures demonstrates integrity to customers with medical dietary needs. For Safe Cafe's target segment, trust is more valuable than a full menu. The short-term revenue loss is preferable to the catastrophic downside of a false safety claim." }
+        ]
+      },
+      {
+        step:5, title:"Partnership Opportunity", lo:"Stakeholder Management",
+        stage:"Month 8",
+        narrative:"A large Almaty gym chain (FitLife, 3 locations, 4,000 members) approaches Safe Cafe about placing Safe Cafe branded grab-and-go products in their gyms.",
+        situation:"The gym's members are health-conscious, many are lactose-intolerant or manage dietary restrictions. Revenue potential: 400,000 KZT/month. Downside: FitLife wants Safe Cafe to remove the calorie counts from products (they worry it 'might discourage purchases').",
+        decision:"Do you accept FitLife's partnership on their terms?",
+        opts:[
+          { text:"Negotiate: accept the partnership but insist on keeping full allergen AND calorie labelling — non-negotiable as part of the brand", quality:"best", deltas:{cash:+400,rep:+20,team:0}, outcome:"FitLife eventually agrees — their members actually prefer the full transparency. The partnership adds 420,000 KZT/month. Safe Cafe's reputation for non-compromising standards attracts two more gym partnerships.", theory:"Stakeholder management: partners (high power/high interest if they represent major revenue) must be managed carefully. But NOT every partner demand should be accepted. Core brand values (full transparency) must be protected even from commercially attractive partners. A brand that compromises its values for revenue loses the trust that generated the revenue in the first place." },
+          { text:"Accept FitLife's terms — remove calorie counts but keep allergen labels. The revenue is too good to refuse.", quality:"bad", deltas:{cash:+400,rep:-20,team:0}, outcome:"A Health blogger discovers Safe Cafe has removed calorie information from gym products. They post: 'Safe Cafe talks transparency but hides calories when it's inconvenient.' The post goes viral. University location sees a 25% booking drop. The brand's core value proposition is compromised.", theory:"Revenue from stakeholder relationships should never be accepted at the cost of brand integrity — especially when the brand's entire value proposition is transparency. CSR and ethics are not just moral positions; they are strategic assets. When the market trusts you because of your standards, compromising those standards destroys the asset." },
+          { text:"Decline the partnership entirely — FitLife's terms aren't aligned with Safe Cafe's values", quality:"ok", deltas:{cash:0,rep:+10,team:0}, outcome:"Safe Cafe keeps its full standards but foregoes 400,000 KZT/month. The decision reinforces the brand internally and with existing customers. But slower revenue growth means break-even is harder to improve. A middle path (negotiate) would have been better.", theory:"Declining all stakeholder relationships that require compromise is sometimes too conservative. Negotiation is usually preferable to outright rejection of a high-value partnership — you may be able to get 90% of the value (revenue) while protecting 100% of the non-negotiable (brand standards). Mendelow: high-power stakeholders should be 'managed', which means engaged, not rejected." }
+        ]
+      },
+      {
+        step:6, title:"Growth or Franchise?", lo:"Business Growth",
+        stage:"Year End",
+        narrative:"Safe Cafe ends Year 1 with monthly revenue of 850,000 KZT, profit margin of 28%, and a waiting list for weekend tables. Three people have contacted Samal asking to open a Safe Cafe in Astana.",
+        situation:"Two growth paths are on the table.",
+        decision:"How do you grow Safe Cafe?",
+        opts:[
+          { text:"Open a second company-owned Safe Cafe in Astana — organic growth, maintaining full quality and brand control", quality:"best", deltas:{cash:-2000,rep:+15,team:+3}, outcome:"The Astana location takes 3 months to reach break-even but achieves the same quality standards. Customer reviews praise the consistency. The brand reputation from Almaty accelerates Astana's early adoption. A coherent two-city brand emerges.", theory:"Organic growth (company-owned expansion) preserves full quality control — critical for a brand where trust and certified standards are the product. The cost: slower growth (requires capital, Samal's attention), no revenue until operational. For a food safety brand, the quality control benefit of organic growth outweighs the speed benefit of franchising." },
+          { text:"Franchise to the three interested parties — collect franchise fees and royalties without the capital cost", quality:"ok", deltas:{cash:+1500,rep:-5,team:0}, outcome:"Two of the three franchisees run excellent cafes. The third cuts corners on supplier certification to save costs. One incident of an allergen reaction in the third cafe. Even though Safe Cafe LLC wasn't responsible, the brand takes the hit. Difficult to police remotely.", theory:"Franchising (inorganic growth) generates fast expansion without the franchisor's capital. Risk: you give up operational control. For Safe Cafe, the certified allergen standards MUST be maintained by every location bearing the brand. Franchise agreements can specify standards but enforcement at distance is very difficult — especially for food safety." }
+        ]
+      }
+    ],
+
+    quiz:[
+      { lo:"Market Segmentation", q:"Safe Cafe's primary customers have dietary restrictions (gluten, lactose, sugar intolerance). This segmentation type is BEST described as:", opts:{A:"Geographic — targeting people in Almaty",B:"Demographic — targeting by age group",C:"Behavioural — targeting by health behaviour, dietary needs, lifestyle",D:"Psychographic — targeting by personality type"}, ans:"C", why:"Segmenting by WHAT people do (dietary behaviour, health habits) is behavioural. If it's about attitudes/values it's psychographic. Actual behaviour (what people eat, health choices) = behavioural segmentation." },
+      { lo:"Porter's Five Forces", q:"Regular cafes offer some allergen-safe options informally. Home cooking is an alternative. How would you classify the Threat of Substitutes for Safe Cafe?", opts:{A:"Low — no other safe cafes so customers have no substitute",B:"Medium — regular cafes plus home cooking are imperfect but real alternatives",C:"High — many identical allergen-free cafes compete directly",D:"Zero — customers with restrictions MUST use Safe Cafe"}, ans:"B", why:"Substitutes = products from OUTSIDE the industry serving the same function. Home cooking and regular cafes asking staff about ingredients are real but inconvenient substitutes. Medium threat — not zero, not catastrophic." },
+      { lo:"Product Life Cycle", q:"Safe Cafe is new to Almaty. Which PLC stage is it in, and what does this mean for the marketing budget?", opts:{A:"Maturity — reduce marketing spend",B:"Decline — consider extension strategies",C:"Introduction — high marketing spend needed to build awareness",D:"Growth — scale production and distribution"}, ans:"C", why:"Introduction stage: low sales, high costs, negative/zero profit, low awareness. Heavy promotional investment needed to build the concept in a market that doesn't yet know it exists." },
+      { lo:"Financial Ratios", q:"Safe Cafe: Revenue = 12M KZT; Cost of Sales = 7.2M KZT; Operating Profit = 1.8M KZT; Capital = 15M KZT. What is the Gross Profit Margin?", opts:{A:"GPM = 15% — too low for food service",B:"GPM = 40% — reasonable for a cafe, leaves scope for operating costs",C:"GPM = 12% — barely profitable",D:"GPM = 25% — below benchmark"}, ans:"B", why:"Gross profit = 12M − 7.2M = 4.8M KZT. GPM = (4.8M ÷ 12M) × 100 = 40%. Reasonable for a specialty cafe. Compare ROCE = (1.8M ÷ 15M) × 100 = 12% — below 15% benchmark." },
+      { lo:"CSR and Ethics", q:"Safe Cafe wants meaningful CSR. Which action is most substantive rather than cosmetic?", opts:{A:"Print 'CSR Committed' on menus without specific actions",B:"Donate 2% of profits to a Kazakhstani diabetes charity AND publish an annual impact report",C:"Use recyclable cups with the Safe Cafe logo",D:"Offer a loyalty card scheme"}, ans:"B", why:"Genuine CSR = measurable positive impact + transparent reporting. The charity donation is directly relevant to Safe Cafe's mission (dietary health) + the annual report demonstrates accountability. Recycled cups are minimal. Slogans without actions = greenwashing." },
+      { lo:"HRM — Training", q:"Safe Cafe needs all staff to know allergens and labelling perfectly. Which training approach is most appropriate?", opts:{A:"On-the-job only — shadow experienced colleague during service",B:"Off-the-job — certified food allergen management course before serving customers",C:"No formal training — staff read the menu and learn from customer questions",D:"One-hour induction on day one is sufficient"}, ans:"B", why:"Allergen management is safety-critical and legally regulated. Off-the-job certification ensures correct procedures are learned in a controlled environment before real customer exposure. On-the-job training for safety-critical skills means errors happen live — unacceptable in this context." }
+    ]
+  },
+
+  {
+    id:4, emoji:"☀️", name:"SolarPark", sector:"GreenTech · Infrastructure · Almaty",
+    desc:"Transforms parking areas into solar-powered EV charging facilities. B2B model for shopping centres, universities and airports. Investment: $47,000.",
+    initCash:5000, initRep:20, initTeam:1,
+
+    sim:[
+      {
+        step:1, title:"The Pilot Location", lo:"Stakeholder Management",
+        stage:"Pre-Launch · Month 1",
+        narrative:"Anel needs a site for SolarPark's first installation. She identifies three options and must persuade the site owner to host the pilot at no cost in exchange for free EV charging for the first year.",
+        situation:"Option A: Narxoz University — 1,200 parking spaces, 4,000 students, supportive of sustainability projects. Option B: Mega Center shopping mall — 800 spaces, high footfall. Option C: Almaty City Hall car park — symbolic value, government backing potential.",
+        decision:"Choose your pilot location:",
+        opts:[
+          { text:"Narxoz University — students and management are environmentally motivated, lower decision-making bureaucracy, strong PR story for a green-tech startup", quality:"best", deltas:{cash:0,rep:+25,team:0}, outcome:"The university's sustainability committee approves within 2 weeks. The pilot becomes part of their 'Green Campus' initiative — generating media coverage and an official endorsement. Data from 3 months of operation becomes a compelling case study for commercial pitches.", theory:"Stakeholder mapping: the University is High Power (can grant permission + provide credibility) and High Interest (environmental mission alignment). Key Player — manage closely and align your pitch to their values. The 'Green Campus' co-branding creates a win-win: SolarPark gets data + credibility; the university gets infrastructure + PR." },
+          { text:"Mega Center mall — maximum EV traffic volume means faster financial data for investor pitches", quality:"ok", deltas:{cash:-200,rep:+10,team:0}, outcome:"The mall's property manager is interested but the decision goes through 4 levels of approval, taking 8 weeks. You eventually get a 6-month trial agreement. Good data but the process consumed resources and momentum.", theory:"Large commercial entities often have complex governance (multiple approvals, legal review, procurement processes). For a startup needing fast iteration, high-bureaucracy partnerships slow everything down. Speed of decision-making is a stakeholder factor that's easy to underestimate — especially in the pilot phase." },
+          { text:"City Hall — government endorsement would be gold for future tenders", quality:"ok", deltas:{cash:-300,rep:+20,team:0}, outcome:"You spend 12 weeks in meetings, presentations and procurement paperwork. City Hall eventually approves a 3-month pilot but with restrictions on signage and data collection. The endorsement is valuable but the operational constraints limit the quality of your proof-of-concept data.", theory:"Government partnerships offer legitimacy (Political PESTLE advantage) but come with bureaucracy, restrictions and slow processes. For a pilot where operational flexibility is critical, government sites can actually constrain the learning you need. Strategic value vs operational cost: a university pilot generates more useful data faster." }
+        ]
+      },
+      {
+        step:2, title:"Financing the Installation", lo:"Sources of Finance",
+        stage:"Month 2",
+        narrative:"SolarPark's first commercial installation costs $47,000. The pilot at Narxoz generated interest from EXPO City business park — they want a full installation. Anel has $5,000 in savings.",
+        situation:"Three funding routes for the remaining $42,000.",
+        decision:"How do you finance the first commercial installation?",
+        opts:[
+          { text:"Apply for a Kazakhstan government green-energy grant (DAMU fund) + bank loan for the remainder", quality:"best", deltas:{cash:+35000,rep:+15,team:0}, outcome:"DAMU approves $20,000 grant (no repayment). A secured bank loan covers the remaining $22,000 at 10% APR, secured against the installed equipment. Blended cost of capital is low. The grant application also generates a formal government relationship — useful for future tenders.", theory:"Blended finance (grant + loan) minimises the cost of capital. Grant = free money (cost: time and reporting). Loan = debt capital (cost: interest, repayment). Together they cover the gap without equity dilution. The PESTLE analysis showed government green-energy support as a Political opportunity — this is how to operationalise a PESTLE insight." },
+          { text:"Find an angel investor — offer 15% equity for $45,000 investment", quality:"ok", deltas:{cash:+45000,rep:+10,team:0}, outcome:"An angel investor from Almaty's tech community agrees. Fast capital, no loan repayments. But 15% equity at this early stage may be underpriced — you're giving away significant future value for what is essentially a first-installation proof-of-concept.", theory:"Equity finance: no repayment, no interest, BUT permanent dilution. At pre-revenue stage, valuation is uncertain — investors may get a bargain if the business scales significantly. Equity is 'expensive' long-term (you share all future profits) even though it has no immediate cash cost. Appropriate when loan capital isn't available or cash flow is too unpredictable to service debt." },
+          { text:"Ask EXPO City to co-invest — they pay 70% of the installation, SolarPark owns and operates the equipment", quality:"ok", deltas:{cash:+30000,rep:+5,team:0}, outcome:"EXPO City agrees. You receive $32,900 co-investment and retain equipment ownership. But the negotiation takes 6 weeks and EXPO City insists on revenue-sharing for 5 years — reducing your long-term margin.", theory:"Customer co-investment (the client pays part of the infrastructure cost) is innovative but creates complex ongoing commercial relationships. Revenue-sharing for 5 years means your CAC (customer acquisition cost) is low but your long-term revenue per customer is also lower. Good for cash flow in the short term, potentially expensive in the long term." }
+        ]
+      },
+      {
+        step:3, title:"Pricing the Service", lo:"Break-Even Analysis",
+        stage:"Installation · Month 4",
+        narrative:"SolarPark's first commercial installation is live. Anel must set the EV charging price. The installation cost was $47,000. Annual operating costs = $6,000. She projects 10 charging sessions per day.",
+        situation:"At what price per session does SolarPark break even on the total investment within 2 years?",
+        decision:"Set your EV charging price:",
+        opts:[
+          { text:"5,000 KZT per session (~$11) — aligns with Almaty market rates, 6.4 sessions/day breaks even on total investment", quality:"best", deltas:{cash:+500,rep:+15,team:0}, outcome:"At 10 sessions/day (projected), annual revenue = $40,150. After $6,000 operating costs, net cash inflow = $34,150/year — $47,000 investment recovered in approximately 1.4 years. The price matches competitor EV chargers — customers see no premium to pay.", theory:"Break-even on total investment: required sessions = $47,000 ÷ $11 = 4,273 sessions. At 365 days: 4,273 ÷ 365 = 11.7 sessions/day — achievable at a busy business park. Alternatively: at 6.4/day, payback = $47,000 ÷ (6.4 × $11 × 365) = 1.83 years. Market-rate pricing ensures no demand barrier." },
+          { text:"3,000 KZT per session (~$6.50) — below market to drive high volume and establish market position", quality:"ok", deltas:{cash:+200,rep:+5,team:0}, outcome:"Session volume is high (avg 14/day) but revenue per session is low. Annual net cash inflow drops. Payback period extends to over 3 years — during which loan repayments are due. Cash flow is tight.", theory:"Low pricing increases volume but extends payback period — and for a capital-intensive infrastructure business with loan repayments, a long payback means sustained cash pressure. Penetration pricing makes sense if there's strong price-elastic demand AND you can afford the cash flow delay. For infrastructure businesses, payback period discipline is critical." },
+          { text:"9,000 KZT per session (~$20) — premium pricing to recover investment faster", quality:"ok", deltas:{cash:+300,rep:-10,team:0}, outcome:"EXPO City management asks for lower prices after complaints from EV drivers. You're double the market rate. Session volume drops to 4/day. Revenue is actually lower than the market-rate scenario despite the higher price per session. Price elasticity of demand is high at this price point.", theory:"Premium pricing strategy requires the product to justify the premium. EV charging is a commoditised utility — drivers will use any charger if the price difference is significant. Price elasticity is high. The premium doesn't work here because there's insufficient differentiation to justify 2× the market rate. The shade/shelter benefit isn't worth $9/session to most drivers." }
+        ]
+      },
+      {
+        step:4, title:"Environmental Certification", lo:"CSR and PESTLE",
+        stage:"Month 6",
+        narrative:"A major Kazakhstani bank (HalykBank) is choosing an EV charging partner for 50 of their branch car parks. Their procurement criteria include ISO 14001 Environmental Management certification. SolarPark doesn't currently have this certification.",
+        situation:"ISO 14001 certification takes 4 months and costs $8,000. The HalykBank contract is worth $240,000 over 3 years.",
+        decision:"Do you pursue the ISO certification?",
+        opts:[
+          { text:"Yes — pursue certification immediately. A $240,000 contract plus the permanent credential for all future B2B tenders is worth $8,000 and 4 months", quality:"best", deltas:{cash:-8000,rep:+30,team:0}, outcome:"HalykBank awards SolarPark the contract while certification is in progress. The certification is completed during the installation phase. ISO 14001 subsequently becomes SolarPark's strongest sales asset — 60% of B2B prospects mention it as a factor in their decision.", theory:"ISO 14001 is a Legal/Technical PESTLE factor: legal compliance AND technological credibility. The $8,000 cost is a classic investment appraisal decision: spend $8,000 now, earn $240,000+ over 3 years. ARR = ($240,000/3 − $8,000) ÷ $8,000 × 100 = 900%+. CSR: formal environmental management certification demonstrates genuine commitment, not greenwashing." },
+          { text:"Explain to HalykBank that SolarPark's actual environmental impact is better than most certified companies — ask for an exemption", quality:"bad", deltas:{cash:-500,rep:-15,team:0}, outcome:"HalykBank's procurement committee doesn't make exceptions. SolarPark loses the contract to a certified competitor. The bank's procurement officer says 'we liked SolarPark more, but policy is policy'. You've learned the hard way: B2B procurement requires documented standards.", theory:"In B2B procurement, actual quality is rarely the only criterion. Documentation, certification and compliance with procurement standards are equally important. 'We're good even if we're not certified' fails in formal tender processes. The Legal PESTLE factor (regulations and standards) applies not just to legal requirements but to industry and procurement standards." },
+          { text:"Deprioritise certification — focus on winning smaller clients who don't require it", quality:"ok", deltas:{cash:0,rep:0,team:0}, outcome:"You win 4 small business park clients without certification. Revenue is steady but growth is limited to informal SME deals. The ISO 14001-requiring market (banks, government, large corporates) — which represents 70% of the addressable market — is completely inaccessible.", theory:"Avoiding investment in compliance capabilities limits your total addressable market. The 'informal SME' market is lower value and lower barrier — meaning more competitors compete in it. The certified institutional market has fewer competitors (because the certification investment acts as a barrier to entry — Porter: barriers to entry are your friend when you're inside them)." }
+        ]
+      },
+      {
+        step:5, title:"Expansion Planning", lo:"Boston Matrix / Ansoff",
+        stage:"Month 9",
+        narrative:"SolarPark now has 3 installations, monthly revenue of $12,800, and the HalykBank contract in progress. The 5-year strategy shows expansion to 50 installations by 2030.",
+        situation:"Two growth proposals are on the table for Year 2.",
+        decision:"Choose your Year 2 growth strategy:",
+        opts:[
+          { text:"Market Penetration: target 8 more similar business parks and universities in Almaty with the same proven model", quality:"best", deltas:{cash:+2000,rep:+15,team:+1}, outcome:"8 new installations use the same procurement process, same design, same installation partner. Deployment time drops from 6 weeks to 3 weeks per installation (template-based efficiency). Monthly revenue reaches $34,000. The business model is now proven and repeatable.", theory:"Market Penetration (Ansoff: existing product × existing market) is the lowest-risk growth path. It leverages already-proven knowledge: which customers say yes, how to install efficiently, what maintenance looks like. The pitch deck identified this as the path to template-based deployment (3–5 hours vs 10–15 hours for custom installs). Economies of scale emerge: each new installation costs less to deploy." },
+          { text:"Diversification: build a separate solar-powered bus shelter product for Almaty municipality", quality:"bad", deltas:{cash:-3000,rep:0,team:+1}, outcome:"The bus shelter project requires different engineering, different regulatory approvals, and a different customer (municipality procurement vs private B2B). Development takes 9 months and depletes the cash reserve. Meanwhile, the EV parking opportunity is only partially exploited. Classic premature diversification.", theory:"Diversification (new product + new market) is the highest-risk Ansoff strategy. For a startup with 3 installations and an unproven scale-up model, splitting focus between two new-product developments simultaneously is almost always value-destroying. Achieve dominance in the core market first, then diversify from a position of strength." }
+        ]
+      },
+      {
+        step:6, title:"The Big Investment Decision", lo:"Investment Appraisal",
+        stage:"Year End",
+        narrative:"A UAE solar infrastructure fund offers SolarPark $500,000 in equity investment for 25% of the company — contingent on a detailed financial model showing projected returns. Anel must build the investment case.",
+        situation:"Current: 5 installations, annual revenue = $154,000, operating costs = $30,000, net profit = $124,000. The $500,000 would fund 10 new installations (total 15) and a full-time team of 5.",
+        decision:"How do you present the investment case?",
+        opts:[
+          { text:"Build a rigorous bottom-up model: ARR on existing installations (264%), NPV of 10 new installations discounted at 10%, and three scenarios (conservative/base/optimistic) with clear assumptions", quality:"best", deltas:{cash:+500000,rep:+25,team:+4}, outcome:"The fund's analyst says it's 'one of the most credible investment proposals we've reviewed from Central Asia'. The deal closes in 6 weeks. SolarPark receives $500,000 and a regional network that opens doors across Kazakhstan and the UAE.", theory:"Investment appraisal for an equity pitch: ARR = (Net profit ÷ Initial investment) × 100 = (124,000 ÷ 47,000) × 100 = 264%. NPV of new installations at 10% discount rate demonstrates the time-value-adjusted return. Three scenarios show risk awareness. Investors don't just want high numbers — they want credible numbers with honest assumptions." },
+          { text:"Lead with the environmental impact story — 15–20 tonnes CO₂ saved per 20kW installation — and show the social mission", quality:"ok", deltas:{cash:+100000,rep:+10,team:+1}, outcome:"You attract a smaller impact-focused fund that invests $100,000 — a fifth of what you needed. The UAE fund passes: 'great mission but we need IRR projections'. You learn: commercial investors need financial returns demonstrated first; impact is the context, not the business case.", theory:"Commercial investment requires a financial case FIRST. Environmental impact is the PESTLE opportunity and CSR credential — not the investment thesis for a for-profit equity investor. Impact investors (development banks, foundations) weight mission higher; commercial VCs and private equity funds weight returns. Know your investor type before you pitch." },
+          { text:"Project 500% revenue growth in 2 years — aggressive targets to impress the fund", quality:"bad", deltas:{cash:-500,rep:-20,team:0}, outcome:"The fund's due diligence team stress-tests the projections. They can't reconcile 500% growth with the installation timeline, team size and pipeline you have. The deal collapses. The fund manager tells two other regional investors that SolarPark's financials 'didn't hold up to scrutiny'.", theory:"Aggressive projections without supporting assumptions are the most common reason investment deals collapse in due diligence. Experienced investors model multiple scenarios — they WANT to see the base case, not just the optimistic one. Credibility is the most valuable asset in a fundraising process. Once lost, it's very hard to recover in a small investor community." }
+        ]
+      }
+    ],
+
+    quiz:[
+      { lo:"PESTLE Analysis", q:"Kazakhstan government introduces renewable energy subsidies. A new law requires large buildings to report carbon emissions. Which PESTLE factors?", opts:{A:"Economic and Social",B:"Political and Legal",C:"Technological and Environmental",D:"Social and Environmental"}, ans:"B", why:"Government subsidies = Political (government policy and spending). Carbon emissions law = Legal (legislation requiring compliance). 'Laws about the environment' are Legal, not Environmental. Environmental = physical ecological impact." },
+      { lo:"Investment Appraisal — Payback", q:"SolarPark: $47,000 investment, annual net cash inflow = $45,300. What is the approximate payback period?", opts:{A:"Less than 1 year",B:"Approximately 1 year and 1 month",C:"Approximately 1 year and 3 months",D:"Approximately 2 years"}, ans:"B", why:"Payback = $47,000 ÷ $45,300 = 1.037 years ≈ 1 year 1 month. Annual inflows are equal so no need for cumulative calculation. Simple payback formula applies directly." },
+      { lo:"Break-Even Analysis", q:"SolarPark: $47,000 total investment, $11 per session. Approximately how many charging sessions to break even on total investment?", opts:{A:"218 sessions (0.6/day)",B:"546 sessions (1.5/day)",C:"~4,273 sessions (11.7/day)",D:"~2,350 sessions (6.4/day)"}, ans:"D", why:"Using KZT: 47,000 USD ÷ (5,000 KZT ÷ ~450 KZT/$) ≈ 2,350 sessions, as shown in the pitch deck = 6.4/day. This is the break-even used in the SolarPark financial model itself." },
+      { lo:"Sources of Finance", q:"SolarPark needs $47,000 for an installation. The founder has limited personal savings. Which source combination is MOST appropriate?", opts:{A:"Personal savings + credit card",B:"IPO + retained profit",C:"Government green-energy grant + bank loan secured on the equipment",D:"Trade credit from solar panel supplier + overdraft"}, ans:"C", why:"PESTLE identified government green-energy grants as a Political opportunity — use it. Bank loan secured on the equipment (which has clear resale value) provides the remainder. Long-term asset → long-term finance. Grants: no repayment, no dilution. IPO unavailable. Trade credit/overdraft = short-term finance, wrong for a $47k asset." },
+      { lo:"Boston Matrix", q:"SolarPark is the ONLY solar parking business in Kazakhstan (100% market share). The EV/solar market is growing rapidly. Where on the Boston Matrix?", opts:{A:"Cash Cow — high share, low growth",B:"Star — high share, high growth",C:"Problem Child — low share, high growth",D:"Dog — low share, low growth"}, ans:"B", why:"100% relative market share = high. EV market forecast: 17M → 40M+ vehicles by 2030 = high growth. Star = high share × high growth. Stars need investment to maintain position as competitors enter. SolarPark must expand fast before well-funded rivals enter." },
+      { lo:"Stakeholder Management", q:"SolarPark stakeholders: (A) Almaty city government — can approve/block planning; (B) Shopping centre tenants — park daily but don't pay SolarPark; (C) Solar panel suppliers — deliver once per project. Match A, B, C to Mendelow quadrants.", opts:{A:"A=Keep informed; B=Key player; C=Minimal effort",B:"A=Key player; B=Keep informed; C=Keep satisfied",C:"A=Key player; B=Keep satisfied; C=Minimal effort",D:"A=Keep satisfied; B=Keep informed; C=Key player"}, ans:"C", why:"City government: HIGH power (permits, subsidies) + HIGH interest (urban planning, sustainability) = Key Player. Tenants: LOW power over strategy + LOW ongoing interest = Keep satisfied (ensure service works but no active engagement needed). Suppliers: transactional, one-off = Minimal effort once contracted." },
+      { lo:"Ansoff Matrix", q:"SolarPark: 2028 = more installations in Almaty shopping centres/universities; 2029 = launch in Astana and Shymkent. Which Ansoff strategies are 2028 and 2029?", opts:{A:"2028=Diversification; 2029=Market Penetration",B:"2028=Market Penetration; 2029=Product Development",C:"2028=Market Penetration; 2029=Market Development",D:"2028=Product Development; 2029=Diversification"}, ans:"C", why:"2028: same product (solar parking), same market (Kazakhstan) → Market Penetration (deeper into existing market). 2029: same product → new geographic markets (Astana, Shymkent) → Market Development. Product unchanged in both cases." }
+    ]
+  }
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════════ */
+let selBiz = null;
+let mode = null; // 'quiz' | 'sim'
+let qIdx = 0, qScore = 0, qAnswered = false, qLOLog = {};
+let simStep = 0, simCash, simRep, simTeam, simChoiceLog = [], simPoints = 0;
+
+/* ═══════════════════════════════════════════════════════════════
+   LANDING
+═══════════════════════════════════════════════════════════════ */
+function buildLanding() {
+  const grid = document.getElementById('bizGrid');
+  BUSINESSES.forEach((b, i) => {
+    const card = document.createElement('div');
+    card.className = 'biz-card' + (i === 4 ? ' last-solo' : '');
+    card.onclick = () => selectBiz(i);
+    card.innerHTML = `
+      <div class="biz-ring"></div>
+      <div class="biz-emoji">${b.emoji}</div>
+      <div class="biz-sector">${b.sector}</div>
+      <div class="biz-name">${b.name}</div>
+      <div class="biz-desc">${b.desc}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function selectBiz(id) {
+  selBiz = id;
+  document.querySelectorAll('.biz-card').forEach((c, i) => c.classList.toggle('selected', i === id));
+  const btn = document.getElementById('landBtn');
+  btn.disabled = false;
+  btn.textContent = `Continue with ${BUSINESSES[id].name} →`;
+}
+
+function goToMode() {
+  if (selBiz === null) return;
+  const b = BUSINESSES[selBiz];
+  document.getElementById('modeBizEmoji').textContent = b.emoji;
+  document.getElementById('modeBizName').textContent = b.name;
+  document.getElementById('topMode').textContent = b.name;
+  showScreen('modeScreen');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   QUIZ
+═══════════════════════════════════════════════════════════════ */
+function startQuiz() {
+  requireName(_startQuiz);
+}
+function _startQuiz() {
+  mode = 'quiz';
+  qIdx = 0; qScore = 0; qAnswered = false; qLOLog = {};
+  const b = BUSINESSES[selBiz];
+  document.getElementById('qCtxEmoji').textContent = b.emoji;
+  document.getElementById('qCtxName').textContent = b.name + ' · ' + b.sector;
+  document.getElementById('qCtxDesc').textContent = b.desc;
+  document.getElementById('topMode').textContent = 'Theory Test';
+  document.getElementById('topScore').textContent = 'Score: 0';
+  showScreen('quizScreen');
+  renderQ();
+}
+
+function renderQ() {
+  const b = BUSINESSES[selBiz];
+  const q = b.quiz[qIdx];
+  qAnswered = false;
+  document.getElementById('qNav').classList.add('hidden');
+
+  const pct = (qIdx / b.quiz.length) * 100;
+  document.getElementById('qProgressFill').style.width = pct + '%';
+  document.getElementById('qProgressLabel').textContent = `Q${qIdx + 1} of ${b.quiz.length}`;
+  document.getElementById('qScoreLabel').textContent = `Score: ${qScore}`;
+
+  let optsHTML = '';
+  const letters = ['A','B','C','D'];
+  Object.entries(q.opts).forEach(([ltr, txt]) => {
+    optsHTML += `<button class="opt-btn" data-ltr="${ltr}" onclick="answerQ('${ltr}')">
+      <span class="opt-letter">${ltr}</span><span>${txt}</span>
+    </button>`;
+  });
+
+  document.getElementById('qBlock').innerHTML = `
+    <div class="q-lo">${q.lo}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts">${optsHTML}</div>
+    <div class="feedback" id="qFeedback">
+      <div class="fb-head" id="qFbHead"></div>
+      <div id="qFbBody"></div>
+      <div class="fb-theory" id="qFbTheory"></div>
+    </div>
+  `;
+}
+
+function answerQ(chosen) {
+  if (qAnswered) return;
+  qAnswered = true;
+  const b = BUSINESSES[selBiz];
+  const q = b.quiz[qIdx];
+  const correct = chosen === q.ans;
+  if (correct) { qScore++; document.getElementById('topScore').textContent = `Score: ${qScore}`; }
+  qLOLog[q.lo] = correct;
+
+  document.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.disabled = true;
+    const l = btn.dataset.ltr;
+    if (l === q.ans) btn.classList.add('opt-correct');
+    else if (l === chosen && !correct) btn.classList.add('opt-wrong');
+  });
+
+  const fb = document.getElementById('qFeedback');
+  fb.className = 'feedback show ' + (correct ? 'fb-correct' : 'fb-wrong');
+  document.getElementById('qFbHead').className = 'fb-head ' + (correct ? 'ok' : 'no');
+  document.getElementById('qFbHead').textContent = correct ? '✓ Correct!' : '✗ Not quite';
+  document.getElementById('qFbBody').textContent = q.why;
+  document.getElementById('qFbTheory').innerHTML = `<strong>📚 Exam link:</strong> ${q.why}`;
+
+  const nav = document.getElementById('qNav');
+  nav.classList.remove('hidden');
+  const nextBtn = document.getElementById('qNextBtn');
+  nextBtn.textContent = qIdx + 1 >= b.quiz.length ? 'See results →' : 'Next question →';
+}
+
+function nextQuizQ() {
+  const b = BUSINESSES[selBiz];
+  qIdx++;
+  if (qIdx >= b.quiz.length) { showQuizResult(); return; }
+  renderQ();
+  document.getElementById('qBlock').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showQuizResult() {
+  const b = BUSINESSES[selBiz];
+  saveTheoryResult(selBiz, qScore, b.quiz.length);
+  const tot = b.quiz.length;
+  const pct = Math.round(qScore / tot * 100);
+  document.getElementById('rScore').textContent = qScore;
+  document.getElementById('rTotal').textContent = tot;
+  let t, s;
+  if (pct >= 85) { t = '🎯 Outstanding!'; s = `Excellent theory application for ${b.name}. You're exam-ready on these LOs.`; }
+  else if (pct >= 60) { t = '📈 Good performance'; s = `Solid work on ${b.name}. Review the missed questions — focus on applying the theory, not just recognising it.`; }
+  else { t = '📚 Keep practising'; s = `The theory is there — practise applying it to unfamiliar contexts. Try the Business Simulation for ${b.name} to see the concepts in action.`; }
+  document.getElementById('rTitle').textContent = t;
+  document.getElementById('rSub').textContent = s;
+
+  const grid = document.getElementById('rLOGrid');
+  grid.innerHTML = '';
+  Object.entries(qLOLog).forEach(([lo, ok]) => {
+    const chip = document.createElement('div');
+    chip.className = 'lo-chip ' + (ok ? 'lo-good' : 'lo-bad');
+    chip.textContent = (ok ? '✓ ' : '✗ ') + lo;
+    grid.appendChild(chip);
+  });
+  showScreen('resultScreen');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIMULATION
+═══════════════════════════════════════════════════════════════ */
+function startSim() {
+  requireName(_startSim);
+}
+function _startSim() {
+  mode = 'sim';
+  const b = BUSINESSES[selBiz];
+  simStep = 0; simPoints = 0; simChoiceLog = [];
+  simCash = b.initCash; simRep = b.initRep; simTeam = b.initTeam;
+  document.getElementById('simEmoji').textContent = b.emoji;
+  document.getElementById('simName').textContent = b.name;
+  document.getElementById('topMode').textContent = 'Simulation';
+  showScreen('simScreen');
+  updateSimStats();
+  buildTimeline();
+  renderSimStep();
+}
+
+function updateSimStats() {
+  const b = BUSINESSES[selBiz];
+  document.getElementById('statCash').textContent = simCash >= 1000 ? '$' + (simCash/1000).toFixed(0) + 'k' : '$' + simCash;
+  document.getElementById('statRep').textContent = simRep;
+  document.getElementById('statTeam').textContent = simTeam;
+  const cashPct = Math.min(100, Math.max(0, (simCash / 50000) * 100));
+  const repPct = Math.min(100, Math.max(0, simRep));
+  const teamPct = Math.min(100, (simTeam / 10) * 100);
+  document.getElementById('statCashBar').style.width = cashPct + '%';
+  document.getElementById('statRepBar').style.width = repPct + '%';
+  document.getElementById('statTeamBar').style.width = teamPct + '%';
+  document.getElementById('simStage').textContent = b.sim[simStep]?.stage || '';
+}
+
+function buildTimeline() {
+  const b = BUSINESSES[selBiz];
+  const tl = document.getElementById('simTimeline');
+  tl.innerHTML = '';
+  b.sim.forEach((s, i) => {
+    if (i > 0) {
+      const conn = document.createElement('div');
+      conn.className = 'tl-connector' + (i <= simStep ? ' done' : '');
+      conn.id = 'tlConn' + i;
+      tl.appendChild(conn);
+    }
+    const step = document.createElement('div');
+    step.className = 'tl-step';
+    const dot = document.createElement('div');
+    dot.className = 'tl-dot' + (i < simStep ? ' done' : i === simStep ? ' active' : '');
+    dot.id = 'tlDot' + i;
+    dot.textContent = i < simStep ? '✓' : (i + 1);
+    const lbl = document.createElement('div');
+    lbl.className = 'tl-label';
+    lbl.textContent = s.title;
+    step.appendChild(dot);
+    step.appendChild(lbl);
+    tl.appendChild(step);
+  });
+}
+
+function renderSimStep() {
+  const b = BUSINESSES[selBiz];
+  const s = b.sim[simStep];
+  document.getElementById('simStage').textContent = s.stage;
+  document.getElementById('simNav').classList.add('hidden');
+
+  const letters = ['A', 'B', 'C'];
+  let optsHTML = s.opts.map((o, i) => `
+    <button class="sim-opt" data-idx="${i}" onclick="chooseSimOpt(${i})">
+      <span class="sim-opt-letter">${letters[i]}</span>
+      <span>${o.text}</span>
+    </button>
+  `).join('');
+
+  document.getElementById('simScene').innerHTML = `
+    <div class="scene-header">
+      <span class="scene-step-badge">CHAPTER ${s.step} / ${b.sim.length}</span>
+      <span class="scene-title">${s.title}</span>
+      <span class="scene-lo-tag">${s.lo}</span>
+    </div>
+    <div class="scene-body">
+      <div class="scene-narrative">${s.narrative}</div>
+      <div class="scene-situation">${s.situation}</div>
+      <div class="decision-label">— Your decision —</div>
+      <div class="sim-opts">${optsHTML}</div>
+    </div>
+    <div class="outcome-panel" id="outcomePanel"></div>
+  `;
+}
+
+function chooseSimOpt(idx) {
+  const b = BUSINESSES[selBiz];
+  const s = b.sim[simStep];
+  const choice = s.opts[idx];
+
+  // Disable all buttons
+  document.querySelectorAll('.sim-opt').forEach(btn => btn.disabled = true);
+
+  // Style chosen + show others
+  const qualityClass = { best: 'opt-best', ok: 'opt-ok', bad: 'opt-bad' };
+  const qualityTag = { best: '✓ Best choice', ok: '~ Reasonable', bad: '✗ Risky choice' };
+  const tagClass = { best: 'outcome-tag-best', ok: 'outcome-tag-ok', bad: 'outcome-tag-bad' };
+
+  document.querySelectorAll('.sim-opt').forEach((btn, i) => {
+    const q = s.opts[i].quality;
+    if (i === idx) {
+      btn.classList.add(qualityClass[q]);
+      btn.innerHTML += `<span class="opt-outcome-tag ${tagClass[q]}">${qualityTag[q]}</span>`;
+    }
+  });
+
+  // Apply deltas
+  simCash += choice.deltas.cash;
+  simRep = Math.max(0, Math.min(100, simRep + choice.deltas.rep));
+  simTeam = Math.max(1, simTeam + choice.deltas.team);
+  if (choice.quality === 'best') simPoints += 2;
+  else if (choice.quality === 'ok') simPoints += 1;
+
+  simChoiceLog.push({
+    step: s.step, title: s.title, lo: s.lo,
+    choiceText: choice.text, quality: choice.quality
+  });
+
+  // Save this step immediately — available on leaderboard straight away
+  saveSimStepResult(selBiz, s.step, s.title, s.lo, choice.text, choice.quality, choice.deltas);
+
+  updateSimStats();
+
+  // Outcome panel
+  const icons = { best: '🟢', ok: '🟡', bad: '🔴' };
+  const titles = { best: 'Good decision!', ok: 'Reasonable choice — but there was better', bad: 'Consequence: things get harder' };
+  const panel = document.getElementById('outcomePanel');
+  panel.innerHTML = `
+    <div class="outcome-head">
+      <div class="outcome-icon">${icons[choice.quality]}</div>
+      <div class="outcome-title">${titles[choice.quality]}</div>
+    </div>
+    <div class="delta-chips">
+      ${choice.deltas.cash !== 0 ? `<span class="delta-chip ${choice.deltas.cash > 0 ? 'delta-pos' : 'delta-neg'}">Cash ${choice.deltas.cash > 0 ? '+' : ''}$${choice.deltas.cash}</span>` : ''}
+      ${choice.deltas.rep !== 0 ? `<span class="delta-chip ${choice.deltas.rep > 0 ? 'delta-pos' : 'delta-neg'}">Reputation ${choice.deltas.rep > 0 ? '+' : ''}${choice.deltas.rep}</span>` : ''}
+      ${choice.deltas.team !== 0 ? `<span class="delta-chip ${choice.deltas.team > 0 ? 'delta-pos' : 'delta-neg'}">Team ${choice.deltas.team > 0 ? '+' : ''}${choice.deltas.team}</span>` : ''}
+    </div>
+    <div class="outcome-body">${choice.outcome}</div>
+    <div class="outcome-theory"><strong>📚 Theory connection:</strong> ${choice.theory}</div>
+  `;
+  panel.classList.add('show');
+
+  // Nav
+  const nav = document.getElementById('simNav');
+  nav.classList.remove('hidden');
+  const nextBtn = document.getElementById('simNextBtn');
+  nextBtn.textContent = simStep + 1 >= b.sim.length ? 'See final results →' : 'Next chapter →';
+}
+
+function nextSimStep() {
+  const b = BUSINESSES[selBiz];
+  simStep++;
+  if (simStep >= b.sim.length) { showSimEnd(); return; }
+  buildTimeline();
+  renderSimStep();
+  document.getElementById('simScene').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showSimEnd() {
+  const b = BUSINESSES[selBiz];
+  const maxPts = b.sim.length * 2;
+  const pct = Math.round(simPoints / maxPts * 100);
+
+  let emoji, verdict, title, sub;
+  if (pct >= 80) { emoji = '🏆'; verdict = 'Outstanding Founder'; title = `${b.name} is thriving`; sub = `You made mostly strong decisions. Your business has a solid foundation for Year 2 growth. These are the kinds of choices that real founders agonise over — you got them right.`; }
+  else if (pct >= 50) { emoji = '📈'; verdict = 'Competent Founder'; title = `${b.name} survived — and learned`; sub = `Mixed decisions led to a functional but imperfect business. Real startups rarely get everything right — what matters is learning from the consequences.`; }
+  else { emoji = '😓'; verdict = 'Tough First Year'; title = `${b.name} is still standing — just`; sub = `Several decisions created avoidable problems. Review the theory connections for each choice — the exam will test these exact decision-making skills.`; }
+
+  saveSimResult(selBiz, simPoints, maxPts, simCash, simRep, simTeam, verdict);
+
+  document.getElementById('endEmoji').textContent = emoji;
+  document.getElementById('endVerdict').textContent = verdict;
+  document.getElementById('endTitle').textContent = title;
+  document.getElementById('endSub').textContent = sub;
+
+  setTimeout(() => { document.getElementById('endScoreBar').style.width = pct + '%'; }, 100);
+
+  document.getElementById('endStats').innerHTML = `
+    <div class="sim-stat-card"><div class="stat-val money">${simCash >= 1000 ? '$' + (simCash/1000).toFixed(0) + 'k' : '$' + simCash}</div><div class="stat-label">Final Cash</div></div>
+    <div class="sim-stat-card"><div class="stat-val rep">${simRep}</div><div class="stat-label">Reputation</div></div>
+    <div class="sim-stat-card"><div class="stat-val team">${simTeam}</div><div class="stat-label">Team Size</div></div>
+    <div class="sim-stat-card"><div class="stat-val" style="color:var(--accent2)">${simPoints}/${maxPts}</div><div class="stat-label">Decision Score</div></div>
+  `;
+
+  const qItems = { best: 'choice-dot best', ok: 'choice-dot ok', bad: 'choice-dot bad' };
+  const log = document.getElementById('endLog');
+  log.innerHTML = '<h3>Your decisions</h3>';
+  simChoiceLog.forEach(c => {
+    const item = document.createElement('div');
+    item.className = 'choice-item';
+    item.innerHTML = `<div class="${qItems[c.quality]}"></div><div><strong>${c.title}</strong> <span style="color:var(--ink3);font-size:11px;">(${c.lo})</span><br>${c.choiceText}</div>`;
+    log.appendChild(item);
+  });
+
+  showScreen('simEndScreen');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CROSS-NAVIGATION
+═══════════════════════════════════════════════════════════════ */
+function startSimFromResult() { goToMode(); }
+function startQuizFromSim() { goToMode(); }
+
+/* ═══════════════════════════════════════════════════════════════
+   SCREEN ROUTING
+═══════════════════════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const flex = ['landingScreen','modeScreen','resultScreen','simEndScreen'];
+  const t = document.getElementById(id);
+  t.style.display = flex.includes(id) ? 'flex' : 'block';
+  t.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+buildLanding();
+</script>
+</body>
+</html>
